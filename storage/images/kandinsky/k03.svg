@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+  <circle cx="80.6" cy="165.5" r="59.6" fill="#dee1e8"/>
+  <path d="M68.7 178.4L179.7 57.4" fill="none" stroke="#1c1c19" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M38 38L78.7 113" fill="none" stroke="#1c1c19" stroke-width="1.4" stroke-linecap="round"/>
+  <path d="M38 38L74.4 128.8" fill="none" stroke="#1c1c19" stroke-width="2" stroke-linecap="round"/>
+  <path d="M38 38L63.5 132.4" fill="none" stroke="#1c1c19" stroke-width="2.8" stroke-linecap="round"/>
+  <path d="M38 38L50.5 122.4" fill="none" stroke="#1c1c19" stroke-width="2" stroke-linecap="round"/>
+  <path d="M93 92.4L152.8 113.1" fill="none" stroke="#1c1c19" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M91.1 98.1L150.9 118.7" fill="none" stroke="#1c1c19" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M89.1 103.8L148.9 124.4" fill="none" stroke="#1c1c19" stroke-width="1.6" stroke-linecap="round"/>
+  <circle cx="80.6" cy="165.5" r="41.1" fill="#f2b830"/>
+  <circle cx="95.4" cy="153.9" r="30.4" fill="#1c1c19"/>
+  <circle cx="95.4" cy="153.9" r="8.2" fill="#d33f2a"/>
+  <path d="M121.3 79a16.8 16.8 0 0 1 33.6 0Z" fill="#f2b830"/>
+  <path d="M145.6 79a14.3 14.3 0 0 0 28.5 0Z" fill="#d33f2a"/>
+  <path d="M164.9 79a16.8 16.8 0 0 1 33.6 0Z" fill="#244cc7"/>
+  <path d="M113.3 79H206.5" fill="none" stroke="#1c1c19" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M31.8 47.2c20.6 -18 37.1 -18 41.2 0s20.6 18 41.2 0" fill="none" stroke="#1c1c19" stroke-width="3.2" stroke-linecap="round"/>
+  <circle cx="66.4" cy="80.7" r="7" fill="#f2b830"/>
+  <circle cx="74.4" cy="60.4" r="5" fill="#d33f2a"/>
+  <circle cx="167.5" cy="168.9" r="8" fill="#1c1c19"/>
+  <circle cx="185.6" cy="155.1" r="5" fill="none" stroke="#244cc7" stroke-width="2.2"/>
+  <g transform="translate(29.5 40) rotate(38 16 6.5)"><path d="M0 0h32.5v13H0Z" fill="none" stroke="#1c1c19" stroke-width="1.8"/><path d="M0 0h6.5v6.5h-6.5Z" fill="#1c1c19"/><path d="M6.5 6.5h6.5v6.5h-6.5Z" fill="#1c1c19"/><path d="M13 0h6.5v6.5h-6.5Z" fill="#1c1c19"/><path d="M19.5 6.5h6.5v6.5h-6.5Z" fill="#1c1c19"/><path d="M26 0h6.5v6.5h-6.5Z" fill="#1c1c19"/></g>
+  <circle cx="149.3" cy="139.1" r="9" fill="none" stroke="#1c1c19" stroke-width="2.2"/>
+  <circle cx="149.3" cy="139.1" r="4" fill="#d33f2a"/>
+</svg>

@@ -1,0 +1,135 @@
+import { describe, expect, it, vi } from 'vitest';
+import { defaults, readDataOptions, sanitizeOptions, type Registries } from '../src/dom/options';
+import * as motions from '../src/motions';
+import * as particles from '../src/particles';
+import * as patterns from '../src/patterns';
+import * as presets from '../src/presets';
+
+const read = (dataset: Record<string, string>) => readDataOptions({ dataset } as unknown as HTMLElement);
+
+describe('readDataOptions', () => {
+  it('parses every kind of option', () => {
+    expect(read({ morphDotSize: '5', morphSpin: 'true', morphKeepInView: 'false', morphNavigation: 'snap', morphParticle: 'star', morphEasing: 'linear' }))
+      .toEqual({ dotSize: 5, spin: true, keepInView: false, navigation: 'snap', particle: 'star', easing: 'linear' });
+  });
+
+  it('reads an attribute for each default', () => {
+    // An attribute names the pattern: moteflux resolves it against what was registered.
+    const named = { ...defaults, pattern: 'grid' };
+    const dataset = Object.fromEntries(Object.entries(named).map(([key, value]) => [`morph${key[0].toUpperCase()}${key.slice(1)}`, String(value)]));
+    expect(read(dataset)).toEqual(named);
+  });
+
+  it('reads an endless trail, but no other endless option', () => {
+    expect(read({ morphTrail: 'Infinity', morphTrailShare: '0.3', morphDuration: 'Infinity' })).toEqual({ trail: Infinity, trailShare: 0.3 });
+    const result = sanitizeOptions({ ...defaults, trail: Infinity, trailLength: 3, trailShare: -1 });
+    expect(result).toMatchObject({ trail: Infinity, trailLength: 1, trailShare: defaults.trailShare });
+    expect(sanitizeOptions({ ...defaults, trailShare: 2 }).trailShare).toBe(1);
+  });
+
+  it('ignores invalid values', () => {
+    expect(read({ morphCount: 'many', morphFade: '', morphSolid: 'yes', morphPointer: 'on', morphParticle: '' })).toEqual({});
+  });
+
+  it('keeps names, which moteflux resolves, and leaves data-morph-preset to it', () => {
+    expect(read({ morphPattern: 'zigzag', morphParticle: 'ring' })).toEqual({ pattern: 'zigzag', particle: 'ring' });
+    expect(read({ morphPreset: 'bouncy' })).toEqual({});
+  });
+});
+
+describe('ready-made values', () => {
+  // `import * as` registers a whole module, so each must export values of its own kind only.
+  it('each module exports its kind of value only', () => {
+    for (const [name, pattern] of Object.entries(patterns)) expect(typeof pattern, name).toBe('function');
+    for (const [name, particle] of Object.entries(particles)) {
+      expect(typeof particle, name).toBe('string');
+      expect(particle === 'circle' || particle.startsWith('<svg'), name).toBe(true);
+    }
+    for (const [name, motion] of Object.entries(motions)) expect(typeof motion, name).toBe('object');
+    for (const [name, preset] of Object.entries(presets)) expect(typeof preset, name).toBe('object');
+  });
+
+  it('motions all set every option of motion, and nothing else', () => {
+    const keys = ['bounce', 'drift', 'duration', 'easing', 'idle', 'spring', 'stagger'];
+    for (const [name, motion] of Object.entries(motions)) expect(Object.keys(motion).sort(), name).toEqual(keys);
+  });
+
+  it('standard motion matches the defaults', () => {
+    expect(defaults).toMatchObject(motions.standard);
+  });
+
+  it('presets all set every option but navigation', () => {
+    const navigation = ['navigation', 'snapRadius', 'anchor', 'hold', 'keepInView'];
+    const keys = Object.keys(defaults).filter(key => !navigation.includes(key)).sort();
+    for (const [name, preset] of Object.entries(presets)) expect(Object.keys(preset).sort(), name).toEqual(keys);
+  });
+
+  it('presets are valid options', () => {
+    for (const preset of Object.values(presets)) expect(sanitizeOptions({ ...defaults, ...preset })).toEqual({ ...defaults, ...preset });
+  });
+});
+
+describe('names', () => {
+  const registries: Registries = { patterns: { ...patterns }, particles: { ...particles } };
+
+  it('resolve to what was registered', () => {
+    const result = sanitizeOptions({ ...defaults, pattern: 'spiral', particle: 'ring' }, registries);
+    expect(result.pattern).toBe(patterns.spiral);
+    expect(result.particle).toBe(particles.ring);
+  });
+
+  it('grid can always be named', () => {
+    expect(sanitizeOptions({ ...defaults, pattern: 'grid' }).pattern).toBe(patterns.grid);
+  });
+
+  it('fall back with a hint when nothing was registered under them', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const result = sanitizeOptions({ ...defaults, pattern: 'hex', particle: 'ring' });
+    expect(result.pattern).toBe(patterns.grid);
+    expect(result.particle).toBe('circle');
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("import * as patterns from 'moteflux/patterns'"));
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('No particle named "ring"'));
+    warn.mockRestore();
+  });
+
+  it('ignore what objects inherit', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    expect(sanitizeOptions({ ...defaults, pattern: 'constructor' }, registries).pattern).toBe(patterns.grid);
+    warn.mockRestore();
+  });
+
+  it('leave markup, URLs and circle alone', () => {
+    for (const particle of ['circle', '<svg viewBox="0 0 1 1"/>', 'icons/dot.png', 'https://example.com/dot.svg']) {
+      expect(sanitizeOptions({ ...defaults, particle }, registries).particle).toBe(particle);
+    }
+  });
+});
+
+describe('sanitizeOptions', () => {
+  it('accepts any particle source and pattern function', () => {
+    const draw = () => {};
+    const column = () => {};
+    expect(sanitizeOptions({ ...defaults, particle: draw, pattern: column })).toMatchObject({ particle: draw, pattern: column });
+    expect(sanitizeOptions({ ...defaults, particle: '<svg/>' }).particle).toBe('<svg/>');
+  });
+
+  it('keeps valid options', () => {
+    const options = { ...defaults, ...presets.bubbles, navigation: 'snap' as const };
+    expect(options.pattern).toBe(patterns.hex);
+    expect(sanitizeOptions(options)).toEqual(options);
+  });
+
+  it('replaces invalid values and clamps ranges', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const result = sanitizeOptions({
+      ...defaults, count: 2.5, dotSize: 0, duration: -1, idle: NaN, bounce: 3, stagger: -1, hold: 2,
+      pattern: 'zigzag' as never, navigation: 'fly' as never, pointer: 1 as never, solid: 'yes' as never, particle: 7 as never,
+    });
+    expect(result).toEqual({
+      // Negative numbers fall back to the default; numbers in a range are clamped to it.
+      ...defaults, bounce: 0.9, hold: 1,
+    });
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('zigzag'));
+    warn.mockRestore();
+  });
+});

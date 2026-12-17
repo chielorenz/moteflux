@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>moteflux — Particle morphs for the web</title>
+  <meta name="description" content="moteflux rebuilds headings, logos and photos into each other with particles as the page scrolls or when your code calls. No dependencies, real HTML at rest.">
+  <link rel="icon" type="image/svg+xml" href="./images/logo/riga-square.svg" media="(prefers-color-scheme: light)">
+  <link rel="icon" type="image/svg+xml" href="./images/logo/riga-square.dark.svg" media="(prefers-color-scheme: dark)">
+  <script>
+    {
+      let saved;
+      try { saved = localStorage.getItem('moteflux:theme'); } catch {}
+      const system = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.dataset.theme = saved === 'light' || saved === 'dark' ? saved : system;
+    }
+  </script>
+  <link rel="stylesheet" href="./shared/base.css">
+  <link rel="stylesheet" href="./landing.css">
+  <script type="module" src="./landing.js"></script>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="page header-inner">
+      <a class="wordmark" href="#top">
+        <img src="./images/logo/riga.svg" data-dark-src="./images/logo/riga.dark.svg" width="51" height="22" alt="" data-morph-group="brand">
+        moteflux
+      </a>
+      <nav aria-label="Main">
+        <a href="playground.html">Playground</a>
+        <a href="https://github.com/chielorenz/moteflux#readme">Docs</a>
+      </nav>
+      <div class="header-tools">
+      <button class="theme" id="motion-off" type="button" aria-label="Turn the particles off" aria-pressed="false" title="Turn the particles off" hidden>
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+          <g class="icon-pause" fill="currentColor"><rect x="6" y="5" width="4" height="14"/><rect x="14" y="5" width="4" height="14"/></g>
+          <path class="icon-play" d="M7 4.5 19.5 12 7 19.5Z" fill="currentColor"/>
+        </svg>
+      </button>
+      <button class="theme" id="theme" type="button" aria-label="Switch color theme" hidden>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16Z" fill="currentColor"/>
+        </svg>
+      </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="page hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <h1 id="hero-title" aria-label="Morph text, SVGs and images with particles">
+          <span class="title-line" aria-hidden="true">Morph
+            <span class="stack title-words">
+              <span class="is-current title-red" data-morph-group="title-target" data-morph-count="300" data-morph-duration="880">text</span>
+              <span class="title-gold" data-morph-group="title-target">SVGs</span>
+              <span class="title-blue" data-morph-group="title-target">images</span>
+            </span>
+          </span>
+          <span class="title-line" aria-hidden="true">with
+            <span class="stack title-words">
+              <span class="is-current title-blue" data-morph-group="title-medium" data-morph-count="380" data-morph-duration="880">particles</span>
+              <span class="title-red" data-morph-group="title-medium">motes</span>
+              <span class="title-gold" data-morph-group="title-medium">dots</span>
+            </span>
+          </span>
+        </h1>
+        <p>A JavaScript library that turns one element into another using particles.</p>
+        <ul class="hero-features" aria-label="Main features">
+          <li><span class="dot dot--yellow" aria-hidden="true"></span>23 KB gzipped, no dependencies</li>
+          <li><span class="dot dot--red" aria-hidden="true"></span>Real HTML underneath</li>
+          <li><span class="dot dot--blue" aria-hidden="true"></span>Ready-made looks, or your own</li>
+        </ul>
+      </div>
+      <figure class="hero-demo">
+        <div class="stack hero-stage" id="hero-stage">
+          <svg class="is-current" data-morph-group="travel"
+            viewBox="0 0 240 240" role="img" aria-label="Three in a row: a yellow triangle, an off-register red square and a blue ring on a dark line">
+            <!-- Plate t01, inlined so it uses the live theme palette. -->
+            <path d="M48 80.4L76.8 138L19.2 138Z" fill="var(--yellow)"/>
+            <path d="M91.2 80.4L148.8 80.4L148.8 138L91.2 138Z" fill="var(--red)"/>
+            <path d="M98.64 75.36L153.84 75.36L153.84 130.56L98.64 130.56Z" fill="none" stroke="var(--ink)" stroke-width="2.4" stroke-linejoin="round"/>
+            <path d="M167.04 109.2a24.96 24.96 0 1 0 49.92 0a24.96 24.96 0 1 0 -49.92 0Z" fill="none" stroke="var(--blue)" stroke-width="7.68" stroke-linejoin="round"/>
+            <path d="M19.2 150L220.8 150L220.8 159.6L19.2 159.6Z" fill="var(--ink)"/>
+          </svg>
+          <p class="hero-word" data-morph-group="travel">moteflux</p>
+          <img data-morph-group="travel" src="images/gelb-rot-blau.jpg" width="960" height="618" alt="Yellow–Red–Blue, an abstract painting with geometric forms by Wassily Kandinsky">
+        </div>
+        <figcaption>
+          <div class="hero-controls" role="group" aria-label="Morph target" hidden>
+            <div class="segments">
+              <button type="button" data-state="0" aria-pressed="true" aria-controls="hero-stage"><span class="dot dot--yellow" aria-hidden="true"></span>SVG</button>
+              <button type="button" data-state="1" aria-pressed="false" aria-controls="hero-stage"><span class="dot dot--red" aria-hidden="true"></span>Text</button>
+              <button type="button" data-state="2" aria-pressed="false" aria-controls="hero-stage"><span class="dot dot--blue" aria-hidden="true"></span>Image</button>
+            </div>
+          </div>
+          <p class="hero-credit" id="hero-credit" hidden>
+            Kandinsky, 1925 · <a href="https://commons.wikimedia.org/wiki/File:Gelb-Rot-Blau,_by_Wassily_Kandinsky.jpg#Licensing">Public Domain Mark 1.0</a>
+          </p>
+        </figcaption>
+      </figure>
+      <div class="hero-actions">
+        <button class="install" type="button" id="copy-install" aria-label="Copy npm install moteflux">
+          <code id="install-command">npm install moteflux</code>
+          <span class="stack copy-states" aria-hidden="true">
+            <svg class="is-current" data-label="Copy npm install moteflux" data-morph-group="install-copy" data-morph-count="320" data-morph-duration="1040" data-morph-drift=".34" data-morph-stagger="1.7" data-morph-bounce=".35" data-morph-fade-in="140" data-morph-fade-out="90" data-morph-pointer="off" viewBox="0 0 18 18" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M6.5 6.5h9v9h-9Z"/><path d="M11.5 6.5v-4h-9v9h4"/></svg>
+            <svg class="copy-confirmed" data-label="Copied" data-morph-group="install-copy" viewBox="0 0 18 18" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M2.5 9.5 7 14 15.5 4.5"/></svg>
+            <svg class="copy-failed" data-label="Try again" viewBox="0 0 18 18" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4 14 14M14 4 4 14"/></svg>
+          </span>
+        </button>
+        <a class="button" href="https://github.com/chielorenz/moteflux#readme">Docs</a>
+        <p class="hero-try">or try it in the <a href="playground.html">playground</a></p>
+      </div>
+    </section>
+
+    <section class="examples" id="examples" aria-label="Examples">
+      <div class="scroll-rail" aria-hidden="true">
+        <span class="rail-marker"><output id="rail-progress">1.00</output></span>
+      </div>
+      <article class="scroll-chapter">
+        <div class="page chapter-layout">
+          <div class="chapter-copy">
+            <p class="eyebrow"><span>01</span> Scroll <code>data-morph-group</code></p>
+            <h3>Scroll is the timeline.</h3>
+            <p>Give two elements the same group. As you scroll from one to the other, the particles turn the first into the second. Stop halfway, and so do they.</p>
+          </div>
+          <img class="travel-mark" id="scroll-mark" data-morph-group="travel" src="images/tavole/t05.svg" data-dark-src="images/tavole/t05.dark.svg" width="240" height="240" alt="A large blue disk partly covered by a pale yellow disk, with a small off-register red square">
+        </div>
+      </article>
+      <article class="scroll-chapter">
+        <div class="page chapter-layout">
+          <div class="chapter-copy">
+            <p class="eyebrow"><code>navigation: 'scrub'</code></p>
+            <h3>Scroll back, it rewinds.</h3>
+            <p>The number on the line is the progress: 1 is the first shape, 2 is the second. Go slow, go fast, turn around: the particles keep up.</p>
+          </div>
+          <img class="travel-mark" data-morph-group="travel" src="images/tavole/t12.svg" data-dark-src="images/tavole/t12.dark.svg" width="240" height="240" alt="Three nested squares: a red outline, a tilted blue square and a small yellow square">
+        </div>
+      </article>
+    </section>
+
+    <section class="section" id="deck" aria-label="How it works">
+      <div class="story">
+        <div class="story-stage">
+          <div class="story-head" aria-hidden="true">
+            <span class="eyebrow"><span>02</span> How it works</span>
+          </div>
+          <div class="story-slides">
+            <article class="story-slide is-current">
+              <img class="story-art" data-morph-group="travel" src="images/tavole/t06.svg" data-dark-src="images/tavole/t06.dark.svg" width="240" height="240" alt="">
+              <div class="story-diagram" data-diagram="scan" aria-hidden="true"><i class="scan-line" hidden></i></div>
+              <div>
+                <p class="eyebrow"><code>image → particles</code></p>
+                <h3>Every element becomes points.</h3>
+                <p>Words, logos and photos are all read the same way: a grid of points, each with its color. Empty space is dropped.</p>
+              </div>
+            </article>
+            <article class="story-slide">
+              <!-- No plate of its own: the scroll carries the particles from the first plate to the last. -->
+              <div class="story-diagram" data-diagram="travel" aria-hidden="true">
+                <div class="travel-pair"><img src="images/tavole/t06.svg" data-dark-src="images/tavole/t06.dark.svg" width="240" height="240" alt=""><span>→</span><img src="images/tavole/t13.svg" data-dark-src="images/tavole/t13.dark.svg" width="240" height="240" alt=""></div>
+              </div>
+              <div>
+                <p class="eyebrow"><code>same particles, new places</code></p>
+                <h3>Each point finds a partner.</h3>
+                <p>Every point is paired with one in the next shape, close by, so the paths stay short. Nothing is created or lost.</p>
+              </div>
+            </article>
+            <article class="story-slide">
+              <img class="story-art" data-morph-group="travel" src="images/tavole/t13.svg" data-dark-src="images/tavole/t13.dark.svg" width="240" height="240" alt="">
+              <div class="story-diagram" data-diagram="settle" aria-hidden="true"></div>
+              <div>
+                <p class="eyebrow"><code>particles → element</code></p>
+                <h3>The real element takes over.</h3>
+                <p>Once formed, the particles fade into the element itself: sharp, selectable, read by screen readers. Without WebGL, or with reduced motion, it was there all along.</p>
+              </div>
+            </article>
+          </div>
+          <div class="deck-rail" aria-hidden="true">
+            <i></i><i></i><i></i>
+            <span class="deck-marker"><output id="deck-progress">1</output></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page section command-section" id="command" aria-labelledby="command-title">
+      <div class="section-heading command-heading">
+        <p class="eyebrow"><span>03</span> Manual <code>navigation: 'manual'</code></p>
+        <h2 id="command-title">Or drive it yourself.</h2>
+        <p>A click, a key press, a timer, new data: call <code>goTo()</code> from your code and the particles fly straight to the shape you ask for. The scroll stays out of it.</p>
+      </div>
+      <div class="command-demo">
+        <div class="stack command-stage" id="command-stage">
+          <img class="is-current" data-morph-group="travel" src="images/tavole/t15.svg" data-dark-src="images/tavole/t15.dark.svg" width="240" height="240" alt="A red disk at the center of a pale blue disk, with a yellow orbit and a small yellow planet on it">
+          <img data-morph-group="travel" src="images/tavole/t04.svg" data-dark-src="images/tavole/t04.dark.svg" width="240" height="240" alt="Six yellow triangles stacked as a pyramid on a baseline">
+          <img data-morph-group="travel" src="images/tavole/t08.svg" data-dark-src="images/tavole/t08.dark.svg" width="240" height="240" alt="A blue disk resting on a dark lintel held up by two red squares, with a yellow triangle between them">
+          <img data-morph-group="travel" src="images/tavole/t03.svg" data-dark-src="images/tavole/t03.dark.svg" width="240" height="240" alt="Three red squares growing step by step, touching at the corners, with a blue disk and a dash">
+          <img data-morph-group="travel" src="images/tavole/t11.svg" data-dark-src="images/tavole/t11.dark.svg" width="240" height="240" alt="Five circles growing from left to right on a shared baseline">
+          <img data-morph-group="travel" src="images/tavole/t07.svg" data-dark-src="images/tavole/t07.dark.svg" width="240" height="240" alt="Four triangles pointing outward like a compass rose, two yellow and two outlined in red, around a blue ring">
+          <img data-morph-group="travel" src="images/tavole/t06.svg" data-dark-src="images/tavole/t06.dark.svg" width="240" height="240" alt="A three by three grid of triangles, squares and circles">
+          <img data-morph-group="travel" src="images/tavole/t09.svg" data-dark-src="images/tavole/t09.dark.svg" width="240" height="240" alt="A long dark diagonal between a blue disk and a yellow triangle">
+          <img data-morph-group="travel" src="images/tavole/t02.svg" data-dark-src="images/tavole/t02.dark.svg" width="240" height="240" alt="A yellow dot on a red disk inside a blue ring, like a target, with a dark dash at its corner">
+          <img data-morph-group="travel" src="images/tavole/t14.svg" data-dark-src="images/tavole/t14.dark.svg" width="240" height="240" alt="A checkerboard of red squares where a blue disk takes the place of one square">
+          <img data-morph-group="travel" src="images/tavole/t10.svg" data-dark-src="images/tavole/t10.dark.svg" width="240" height="240" alt="A triangle, a square and a circle stacked beside a vertical line of the same height">
+          <img data-morph-group="travel" src="images/tavole/t16.svg" data-dark-src="images/tavole/t16.dark.svg" width="240" height="240" alt="The moteflux mark, a triangle, a square and a circle on a line, with three small circles below">
+        </div>
+        <div class="command-bar">
+          <div class="command-names" aria-live="polite">
+            <h3 class="is-current">Orbit</h3>
+            <h3>Pyramid</h3>
+            <h3>Portal</h3>
+            <h3>Steps</h3>
+            <h3>Crescendo</h3>
+            <h3>Compass</h3>
+            <h3>Grid</h3>
+            <h3>Diagonal</h3>
+            <h3>Target</h3>
+            <h3>Checkers</h3>
+            <h3>Column</h3>
+            <h3>Signature</h3>
+          </div>
+          <div class="command-nav" role="group" aria-label="Change the mark" hidden>
+            <button type="button" class="command-arrow" id="command-prev" aria-controls="command-stage">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M16 10H4m5-5-5 5 5 5"/></svg>
+            </button>
+            <span class="command-count"><span id="command-count">1</span> / <span id="command-total">12</span></span>
+            <button type="button" class="command-arrow" id="command-next" aria-controls="command-stage">
+              <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 10h12m-5-5 5 5-5 5"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="page section obstacle-section" id="obstacles" aria-labelledby="obstacles-title">
+      <div class="section-heading wide-heading">
+        <p class="eyebrow"><span>04</span> Obstacles <code>data-morph-obstacle</code></p>
+        <h2 id="obstacles-title">Put something in the way.</h2>
+        <p>Mark any element as an obstacle and the particles flow around it, even while it moves.</p>
+      </div>
+      <div class="obstacle-stage" id="obstacle-stage">
+        <p class="obstacle-word" data-morph-group="obstacle" data-morph-spacing="4.5" data-morph-dot-size="2.6">Make way.</p>
+        <div class="obstacle-disk" data-morph-obstacle tabindex="0" role="img" aria-label="Obstacle disk: drag it, or move it with the arrow keys" hidden><span aria-hidden="true">DRAG ME</span></div>
+      </div>
+    </section>
+
+    <section class="page section specimen-section" id="particles" aria-labelledby="particles-title">
+      <div class="section-heading wide-heading">
+        <p class="eyebrow"><span>05</span> Grain <code>pattern</code> <code>particle</code> <code>motion</code></p>
+        <h2 id="particles-title">Choose the grain.</h2>
+        <p>Mix any pattern, particle and motion, or write your own.</p>
+      </div>
+      <div class="specimens">
+        <div class="specimen-row" role="group" aria-label="Patterns">
+          <p class="specimen-label"><code>moteflux/patterns</code><span>where they sit</span></p>
+          <figure class="specimen">
+            <div class="specimen-stage"><svg class="specimen-art" style="color: var(--blue)" data-morph-group="pattern-grid" data-morph-pattern="grid" data-morph-spacing="7" data-morph-dot-size="4" data-morph-solid="false" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="currentColor"/></svg></div>
+            <figcaption><code>grid</code></figcaption>
+          </figure>
+          <figure class="specimen">
+            <div class="specimen-stage"><svg class="specimen-art" style="color: var(--blue)" data-morph-group="pattern-hex" data-morph-pattern="hex" data-morph-spacing="7" data-morph-dot-size="4" data-morph-solid="false" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="currentColor"/></svg></div>
+            <figcaption><code>hex</code></figcaption>
+          </figure>
+          <figure class="specimen">
+            <div class="specimen-stage"><svg class="specimen-art" style="color: var(--blue)" data-morph-group="pattern-spiral" data-morph-pattern="spiral" data-morph-spacing="7" data-morph-dot-size="4" data-morph-solid="false" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="currentColor"/></svg></div>
+            <figcaption><code>spiral</code></figcaption>
+          </figure>
+          <figure class="specimen">
+            <div class="specimen-stage"><svg class="specimen-art" style="color: var(--blue)" data-morph-group="pattern-halton" data-morph-pattern="halton" data-morph-spacing="7" data-morph-dot-size="4" data-morph-solid="false" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="currentColor"/></svg></div>
+            <figcaption><code>halton</code></figcaption>
+          </figure>
+          <figure class="specimen specimen--yours">
+            <div class="specimen-stage"><svg class="specimen-art" style="color: var(--blue)" data-morph-group="pattern-yours" data-morph-spacing="7" data-morph-dot-size="4" data-morph-solid="false" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="currentColor"/></svg></div>
+            <figcaption><code>custom</code><span>(…) =&gt; …</span></figcaption>
+          </figure>
+        </div>
+        <div class="specimen-row" role="group" aria-label="Particles">
+          <p class="specimen-label"><code>moteflux/particles</code><span>what they look like</span></p>
+          <figure class="specimen">
+            <div class="specimen-stage"><svg class="specimen-art" style="color: var(--red)" data-morph-group="particle-triangle" data-morph-spacing="14" data-morph-dot-size="11" data-morph-solid="false" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="currentColor"/></svg></div>
+            <figcaption><code>triangle</code></figcaption>
+          </figure>
+          <figure class="specimen">
+            <div class="specimen-stage"><svg class="specimen-art" style="color: var(--red)" data-morph-group="particle-square" data-morph-spacing="14" data-morph-dot-size="11" data-morph-solid="false" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="currentColor"/></svg></div>
+            <figcaption><code>square</code></figcaption>
+          </figure>
+          <figure class="specimen">
+            <div class="specimen-stage"><svg class="specimen-art" style="color: var(--red)" data-morph-group="particle-circle" data-morph-spacing="14" data-morph-dot-size="11" data-morph-solid="false" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="currentColor"/></svg></div>
+            <figcaption><code>circle</code></figcaption>
+          </figure>
+          <figure class="specimen">
+            <div class="specimen-stage"><svg class="specimen-art" style="color: var(--red)" data-morph-group="particle-cross" data-morph-spacing="14" data-morph-dot-size="11" data-morph-solid="false" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="currentColor"/></svg></div>
+            <figcaption><code>cross</code></figcaption>
+          </figure>
+          <figure class="specimen specimen--yours">
+            <div class="specimen-stage"><svg class="specimen-art" style="color: var(--red)" data-morph-group="particle-yours" data-morph-spacing="14" data-morph-dot-size="11" data-morph-solid="false" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="currentColor"/></svg></div>
+            <figcaption><code>custom</code><span>ctx =&gt; …</span></figcaption>
+          </figure>
+        </div>
+        <div class="specimen-row motion-row" role="group" aria-label="Motions">
+          <p class="specimen-label"><code>moteflux/motions</code><span>how they travel</span></p>
+          <figure class="specimen motion-tile">
+            <div class="stack specimen-stage">
+              <svg class="is-current" data-morph-group="motion-standard" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6 100 94H0Z" fill="var(--yellow)"/></svg>
+              <svg data-morph-group="motion-standard" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="var(--yellow)"/></svg>
+              <svg data-morph-group="motion-standard" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="var(--yellow)"/></svg>
+            </div>
+            <figcaption><code>standard</code></figcaption>
+          </figure>
+          <figure class="specimen motion-tile">
+            <div class="stack specimen-stage">
+              <svg class="is-current" data-morph-group="motion-rigid" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6 100 94H0Z" fill="var(--yellow)"/></svg>
+              <svg data-morph-group="motion-rigid" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="var(--yellow)"/></svg>
+              <svg data-morph-group="motion-rigid" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="var(--yellow)"/></svg>
+            </div>
+            <figcaption><code>rigid</code></figcaption>
+          </figure>
+          <figure class="specimen motion-tile">
+            <div class="stack specimen-stage">
+              <svg class="is-current" data-morph-group="motion-bouncy" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6 100 94H0Z" fill="var(--yellow)"/></svg>
+              <svg data-morph-group="motion-bouncy" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="var(--yellow)"/></svg>
+              <svg data-morph-group="motion-bouncy" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="var(--yellow)"/></svg>
+            </div>
+            <figcaption><code>bouncy</code></figcaption>
+          </figure>
+          <figure class="specimen motion-tile">
+            <div class="stack specimen-stage">
+              <svg class="is-current" data-morph-group="motion-wander" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6 100 94H0Z" fill="var(--yellow)"/></svg>
+              <svg data-morph-group="motion-wander" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="var(--yellow)"/></svg>
+              <svg data-morph-group="motion-wander" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="var(--yellow)"/></svg>
+            </div>
+            <figcaption><code>wander</code></figcaption>
+          </figure>
+          <figure class="specimen motion-tile specimen--yours">
+            <div class="stack specimen-stage">
+              <svg class="is-current" data-morph-group="motion-yours" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6 100 94H0Z" fill="var(--yellow)"/></svg>
+              <svg data-morph-group="motion-yours" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="var(--yellow)"/></svg>
+              <svg data-morph-group="motion-yours" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="var(--yellow)"/></svg>
+            </div>
+            <figcaption><code>custom</code><span>{ … }</span></figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="page section fallback-section" id="fallback" aria-labelledby="fallback-title">
+      <div class="section-heading">
+        <p class="eyebrow"><span>06</span> Fallback <code>prefers-reduced-motion</code></p>
+        <h2 id="fallback-title">Still a page underneath.</h2>
+        <p>The particles are only decoration. With reduced motion, or without WebGL, visitors get your normal page: same text, same images, same links.</p>
+        <button type="button" class="button fallback-toggle" id="fallback-toggle" hidden>Turn the particles off</button>
+      </div>
+      <div class="fallback-sheet">
+        <p class="code-bar"><span>Your browser</span><span class="code-bar-meta">live</span></p>
+        <dl class="fallback-list">
+          <div><dt>WebGL</dt><dd id="check-webgl">…</dd></div>
+          <div><dt>prefers-reduced-motion</dt><dd id="check-motion">…</dd></div>
+          <div><dt>forced-colors</dt><dd id="check-forced">…</dd></div>
+          <div><dt>particles</dt><dd id="check-enabled">…</dd></div>
+        </dl>
+      </div>
+    </section>
+
+
+    <section class="page section code-preview" id="start" aria-labelledby="preview-title">
+      <div class="section-heading">
+        <p class="eyebrow"><span>07</span> Setup <code>npm install moteflux</code></p>
+        <h2 id="preview-title">One attribute, one call.</h2>
+        <p>Give your elements the same <code>data-morph-group</code>, call <code>moteflux()</code>, and scroll.</p>
+      </div>
+      <figure class="code-window">
+        <figcaption class="code-bar">
+          <span class="code-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span>index.html</span>
+          <span class="code-bar-meta">ESM · types included</span>
+        </figcaption>
+        <pre class="code" tabindex="0" aria-label="Code preview"><code>&lt;h2 data-morph-group="hero"&gt;Hello&lt;/h2&gt;
+&lt;img data-morph-group="hero" src="logo.svg" alt="Logo"&gt;
+
+&lt;script type="module"&gt;
+  import { moteflux } from 'moteflux';
+  moteflux();
+&lt;/script&gt;</code></pre>
+      </figure>
+    </section>
+
+    <section class="page section next-steps" aria-labelledby="next-steps-title">
+      <h2 id="next-steps-title">Try a morph of your own.</h2>
+      <div class="resource-links">
+        <a class="resource-card" href="playground.html">
+          <strong>Open the Playground</strong>
+          <span>Drop in text, an SVG or an image, tune the look, then copy the code.</span>
+        </a>
+        <a class="resource-card" href="https://github.com/chielorenz/moteflux#readme">
+          <strong>Read the documentation</strong>
+          <span>Every option, attribute and event, with examples and browser support.</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="page">
+      <a class="wordmark" href="#top" aria-label="moteflux, back to top">
+        <img src="./images/logo/riga.svg" data-dark-src="./images/logo/riga.dark.svg" width="51" height="22" alt="">
+        moteflux
+      </a>
+      <nav aria-label="Footer">
+        <a href="playground.html">Playground</a>
+        <a href="https://github.com/chielorenz/moteflux#readme">Docs</a>
+      </nav>
+    </div>
+  </footer>
+  <p id="copy-status" class="sr-only" role="status"></p>
+
+</body>
+</html>

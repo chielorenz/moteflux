@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+  <path d="M20.64 20.64L46.56 20.64L46.56 46.56L20.64 46.56Z" fill="none" stroke="#ed6049" stroke-width="7.68" stroke-linejoin="round"/>
+  <path d="M103.2 16.8L136.8 16.8L136.8 50.4L103.2 50.4Z" fill="#ed6049"/>
+  <path d="M193.44 20.64L219.36 20.64L219.36 46.56L193.44 46.56Z" fill="none" stroke="#ed6049" stroke-width="7.68" stroke-linejoin="round"/>
+  <path d="M60 60L93.6 60L93.6 93.6L60 93.6Z" fill="#ed6049"/>
+  <path d="M146.4 60L180 60L180 93.6L146.4 93.6Z" fill="#ed6049"/>
+  <path d="M16.8 103.2L50.4 103.2L50.4 136.8L16.8 136.8Z" fill="#ed6049"/>
+  <path d="M103.2 103.2L136.8 103.2L136.8 136.8L103.2 136.8Z" fill="#ed6049"/>
+  <path d="M110.64 98.16L141.84 98.16L141.84 129.36L110.64 129.36Z" fill="none" stroke="#f5f0e2" stroke-width="2.4" stroke-linejoin="round"/>
+  <path d="M189.6 103.2L223.2 103.2L223.2 136.8L189.6 136.8Z" fill="#ed6049"/>
+  <path d="M60 146.4L93.6 146.4L93.6 180L60 180Z" fill="#ed6049"/>
+  <path d="M132 163.2a31.2 31.2 0 1 0 62.4 0a31.2 31.2 0 1 0 -62.4 0Z" fill="#7893ff"/>
+  <path d="M20.64 193.44L46.56 193.44L46.56 219.36L20.64 219.36Z" fill="none" stroke="#ed6049" stroke-width="7.68" stroke-linejoin="round"/>
+  <path d="M103.2 189.6L136.8 189.6L136.8 223.2L103.2 223.2Z" fill="#ed6049"/>
+  <path d="M193.44 193.44L219.36 193.44L219.36 219.36L193.44 219.36Z" fill="none" stroke="#ed6049" stroke-width="7.68" stroke-linejoin="round"/>
+</svg>

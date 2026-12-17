@@ -1,0 +1,429 @@
+html { scroll-padding-top: calc(var(--header) + 22px); }
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+.page { width: var(--page); margin-inline: auto; }
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  grid-template-areas: "copy demo" "actions demo";
+  align-content: center;
+  align-items: center;
+  column-gap: clamp(30px, 5vw, 86px);
+  row-gap: 30px;
+  padding-block: clamp(58px, 9.5vh, 126px);
+}
+
+.hero-copy { grid-area: copy; align-self: end; container-type: inline-size; }
+.hero h1 { font-size: clamp(36px, 15.5cqi, 96px); font-weight: 700; line-height: 1.03; letter-spacing: -.056em; }
+.title-line { display: block; white-space: nowrap; }
+.stack.title-words { display: inline-grid; justify-items: start; }
+.title-red { color: var(--accent); }
+.title-blue { color: var(--blue); }
+.title-gold { color: var(--gold-text); }
+.hero-copy p { margin-top: 20px; color: var(--muted); font-size: clamp(17px, 1.7vw, 21px); }
+.hero-features { display: grid; gap: 8px; margin: 20px 0 0; padding: 0; list-style: none; color: var(--muted); font: .78rem/1.4 var(--mono); }
+.hero-features li { display: flex; align-items: center; gap: 10px; }
+/* In order: copy the command (the whole box is the button), read the docs, or just play. */
+.hero-actions { grid-area: actions; place-self: start; display: flex; flex-wrap: wrap; gap: 10px; }
+.install {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  min-height: 46px;
+  padding: 0 14px;
+  border: 1px solid var(--guide);
+  background: var(--paper);
+  cursor: pointer;
+}
+.install:hover { background: var(--panel); }
+.install svg { display: block; }
+.hero-try { flex-basis: 100%; margin-top: 4px; color: var(--muted); font-size: .94rem; }
+.install, .segments button { font: .78rem/1 var(--mono); }
+.hero-demo { grid-area: demo; align-self: start; min-width: 0; border: 1px solid var(--guide); }
+.hero-demo figcaption { position: relative; }
+.hero-credit { position: absolute; inset-inline: 8px; bottom: calc(100% + 6px); text-align: center; color: var(--muted); font: .67rem/1.3 var(--mono); }
+.stack { display: grid; min-width: 0; }
+.stack > * { grid-area: 1 / 1; }
+:root:not([data-morph-on]) .stack > :not(.is-current),
+.stack > :not([data-morph-ready]):not(.is-current) { visibility: hidden; }
+
+.hero-stage {
+  place-items: center;
+  container-type: inline-size;
+  aspect-ratio: 1.17;
+  background-image: radial-gradient(circle, var(--guide) .85px, transparent 1.15px);
+  background-size: 18px 18px;
+  background-position: center;
+}
+
+.hero-stage svg, .hero-stage img { display: block; height: auto; }
+.hero-stage svg { width: 65%; aspect-ratio: 1; }
+.hero-stage img { width: 78%; }
+.hero-word {
+  max-width: 98%;
+  color: var(--ink);
+  font-size: clamp(34px, 7vw, 94px);
+  font-size: clamp(34px, 20cqi, 110px);
+  font-weight: 700;
+  letter-spacing: -.055em;
+  line-height: 1.04;
+}
+
+.copy-confirmed { color: var(--blue); }
+.copy-failed { color: var(--accent); }
+#copy-install[data-copy-failed] [data-morph-group] { visibility: hidden; }
+.hero-controls { border-top: 1px solid var(--guide); }
+.hero-controls button { flex: 1; }
+.section-heading .eyebrow, .chapter-copy .eyebrow { max-width: none; margin: 0 0 6px; font-size: .72rem; }
+.chapter-copy .eyebrow { margin-bottom: 20px; }
+
+.section-heading { display: grid; gap: 12px; align-content: center; padding-block: clamp(42px, 8vw, 88px); }
+.section-heading h2 { max-width: 17ch; font-size: clamp(35px, 5vw, 72px); font-weight: 700; letter-spacing: -.049em; line-height: 1.02; text-wrap: balance; }
+.section-heading p { max-width: 44ch; color: var(--muted); font-size: clamp(16px, 1.5vw, 19px); }
+.examples > .section-heading { padding-bottom: 12px; }
+.scroll-chapter { position: relative; display: grid; align-items: center; min-height: 64svh; }
+/* A rail between the columns: a tick where each chapter's state rests, and a marker that
+   stays in the middle of the viewport with the group's progress. */
+.examples {
+  /* Down the middle, between the two columns; in the margin where there is only one. */
+  --rail: 50%;
+  position: relative;
+}
+:root:not([data-morph-on]) .scroll-rail,
+:root:not([data-morph-on]) .scroll-chapter::before { display: none; }
+/* From the middle of the first chapter to the middle of the last: measureRoute in landing.js sets its
+   top and height. The marker is --marker tall and its middle is what points at the line, so the rail
+   sticks out by half a marker at both ends. */
+.scroll-rail {
+  --marker: 38px;
+  position: absolute;
+  left: var(--rail);
+  z-index: 1;
+  width: 1px;
+}
+.scroll-rail::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--marker) / 2) 0;
+  background: repeating-linear-gradient(var(--guide) 0 3px, transparent 3px 7px);
+}
+/* Pins at both ends: where the marker meets one, the particles and the real image trade places. */
+.scroll-rail::after {
+  --pin: 11px;
+  content: "";
+  position: absolute;
+  inset-block: calc((var(--marker) - var(--pin)) / 2);
+  left: calc((1px - var(--pin)) / 2);
+  width: var(--pin);
+  background:
+    linear-gradient(var(--red), var(--red)) top / 100% var(--pin) no-repeat,
+    linear-gradient(var(--red), var(--red)) bottom / 100% var(--pin) no-repeat;
+}
+/* Ticks: the middle of each chapter, where its image rests, and the border between them. */
+.scroll-chapter::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  left: calc(var(--rail) - 4px);
+  width: 9px;
+  background: linear-gradient(var(--muted), var(--muted)) center / 100% 1px no-repeat;
+}
+.scroll-chapter + .scroll-chapter::before { border-top: 1px solid var(--muted); }
+.rail-marker {
+  position: sticky;
+  top: calc(50% - var(--marker) / 2);
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: max-content;
+  height: var(--marker);
+  translate: -50% 0;
+  padding: 0 3px;
+  background: var(--red);
+  color: #fff;
+  font: .64rem/1 var(--mono);
+  font-variant-numeric: tabular-nums;
+  writing-mode: vertical-rl;
+}
+.rail-marker output { color: inherit; }
+.chapter-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(24px, 7vw, 100px);
+  align-items: center;
+  padding-block: clamp(28px, 5vw, 64px);
+}
+/* Odd chapters put the art on the left, even ones on the right. */
+.scroll-chapter:nth-of-type(odd) .chapter-copy { grid-area: 1 / 2; }
+.scroll-chapter:nth-of-type(odd) .travel-mark { grid-area: 1 / 1; }
+.chapter-copy h3 {
+  width: fit-content;
+  max-width: 12ch;
+  font-size: clamp(44px, 6.4vw, 94px);
+  font-weight: 700;
+  letter-spacing: -.055em;
+  line-height: .96;
+}
+.chapter-copy p:not(.eyebrow) { margin-top: 22px; text-wrap: pretty; max-width: 35ch; color: var(--muted); font-size: clamp(17px, 1.65vw, 22px); }
+.travel-mark { width: min(100%, clamp(145px, 34vw, 420px)); height: auto; aspect-ratio: 1; justify-self: center; }
+
+#deck { margin-top: var(--space); }
+/* The stage of the deck ends with room of its own: counted in, so the next section starts as far
+   from the dotted line as any other from the one before. */
+:root { --stage-end: 36px; }
+:root[data-morph-on] { --stage-end: clamp(64px, 10vh, 106px); }
+#command { margin-top: calc(var(--space) - var(--stage-end) - 10px); }
+
+.story { position: relative; margin: 0; }
+.story-stage {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: clamp(14px, 3vw, 36px);
+  padding-inline: calc((100% - var(--page)) / 2);
+  padding-block: 36px var(--stage-end);
+}
+/* One screen, plus half a screen of scroll per slide (measureRoute in landing.js splits it evenly). */
+:root[data-morph-on] .story { height: 250dvh; }
+:root[data-morph-on] .story-stage {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  height: 100dvh;
+  padding-top: calc(var(--header) + clamp(16px, 4vh, 48px));
+}
+.story-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-bottom: 10px; border-bottom: 1px dashed var(--line); color: var(--muted); font: .72rem/1.4 var(--mono); }
+.story-head .eyebrow { margin: 0; }
+:root:not([data-morph-on]) .story-head { display: none; }
+:root[data-morph-on] .story-stage { grid-template-rows: auto minmax(0, 1fr) auto; }
+.story-slides { display: grid; }
+.story-slide {
+  display: grid;
+  grid-template-columns: minmax(0, 1.17fr) minmax(0, .83fr);
+  align-items: center;
+  gap: clamp(16px, 6vw, 80px);
+  padding-block: 16px;
+}
+:root[data-morph-on] .story-slide { grid-area: 1 / 1; padding-block: 0; }
+:root[data-morph-on] .story-slide:not(.is-current) > :is(div, .story-art:not([data-morph-ready])) { visibility: hidden; }
+.story-slide { --slide-art-size: min(29vw, 360px, 44svh); }
+.story-art, .story-diagram { grid-area: 1 / 1; }
+.story-slide > div:not(.story-diagram) { grid-area: 1 / 2; }
+.story-art {
+  justify-self: center;
+  width: var(--slide-art-size);
+  height: var(--slide-art-size);
+}
+/* Diagrams over the plates, drawn in when the plate has formed. */
+.story-diagram {
+  position: relative;
+  z-index: calc(var(--morph-z) + 1);
+  justify-self: center;
+  align-self: center;
+  width: var(--slide-art-size);
+  height: var(--slide-art-size);
+  pointer-events: none;
+}
+/* Leaving, everything fades out at once; arriving, it draws in slowly. */
+[data-diagram="settle"]::before { opacity: 0; transition: opacity .12s, scale .12s; }
+/* The scan (landing.js): the real element below the line, its particles above it. */
+.story-art.is-scanning { opacity: 1 !important; transition: none !important; }
+.scan-line { position: absolute; inset-inline: -4%; height: 1.5px; background: var(--red); }
+/* Without particles: the two ends of the journey side by side. */
+.travel-pair { display: flex; align-items: center; justify-content: center; gap: 4%; height: 100%; color: var(--muted); }
+.travel-pair img { width: 44%; height: auto; }
+:root[data-morph-on] .travel-pair { display: none; }
+[data-diagram="settle"]::before {
+  content: "";
+  position: absolute;
+  inset: -4%;
+  border: 1px dashed var(--accent);
+  scale: 1.04;
+}
+.is-shown [data-diagram="settle"]::before { opacity: 1; scale: 1; transition: opacity .4s, scale .6s cubic-bezier(.25, 1, .5, 1); }
+@media (prefers-reduced-motion: reduce) {
+  .story-diagram *, .story-diagram::before { transition: none !important; animation: none !important; }
+}
+.story-slide h3 { font-size: clamp(27px, 3.3vw, 46px); line-height: 1.03; letter-spacing: -.05em; text-wrap: balance; }
+.story-slide p { max-width: 38ch; margin-top: 14px; color: var(--muted); }
+.story-slide .eyebrow { margin: 0 0 14px; font-size: .72rem; }
+/* The rail of the chapters, lying down: one stretch per slide, between two ticks. The marker crosses
+   it with the pinned scroll (--deck-progress, 0 to 1) and the plate changes as it passes a tick. */
+.deck-rail {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  height: 21px;
+  background: repeating-linear-gradient(90deg, var(--guide) 0 3px, transparent 3px 7px) 0 10px / 100% 1px no-repeat;
+}
+:root:not([data-morph-on]) .deck-rail { display: none; }
+.deck-rail i { position: relative; }
+.deck-rail i::before, .deck-rail i:last-of-type::after {
+  content: "";
+  position: absolute;
+  top: 6px;
+  left: 0;
+  width: 1px;
+  height: 9px;
+  background: var(--muted);
+}
+.deck-rail i:last-of-type::after { left: auto; right: 0; }
+.deck-marker {
+  position: absolute;
+  top: 10.5px;
+  left: calc(var(--deck-progress, 0) * 100%);
+  translate: -50% -50%;
+  padding: 3px 6px;
+  background: var(--red);
+  color: #fff;
+  font: .64rem/1 var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.command-section { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(20px, 6vw, 84px); align-items: center; padding-block: var(--space); }
+.command-heading { padding: 0; }
+/* Built like the demo in the hero: dot paper, then a bar of controls. */
+.command-demo { min-width: 0; border: 1px solid var(--guide); }
+.command-stage {
+  place-items: center;
+  min-height: clamp(240px, 46svh, 440px);
+  padding: clamp(20px, 4vw, 48px);
+  background: radial-gradient(circle, var(--guide) .85px, transparent 1.15px) center / 18px 18px;
+}
+.command-stage img { width: min(100%, clamp(125px, 28vw, 305px)); height: auto; }
+.command-bar { display: flex; justify-content: space-between; min-height: 48px; border-top: 1px solid var(--guide); }
+.command-names { display: grid; align-items: center; min-width: 0; padding-inline: 16px; }
+.command-names h3 { grid-area: 1 / 1; font-size: 20px; line-height: 1.1; letter-spacing: -.03em; }
+.command-names h3:not(.is-current) { visibility: hidden; }
+.command-nav { display: flex; flex: none; align-items: stretch; }
+.command-count { align-self: center; min-width: 5.5em; text-align: center; white-space: nowrap; color: var(--muted); font: .78rem/1 var(--mono); font-variant-numeric: tabular-nums; }
+.command-count #command-count { color: var(--ink); }
+.command-arrow { display: grid; place-items: center; width: clamp(52px, 6vw, 76px); padding: 0; border: 0; border-inline: 1px solid var(--guide); background: transparent; color: var(--ink); cursor: pointer; }
+.command-arrow:last-child { border-right: 0; }
+.command-arrow:hover { background: var(--ink); color: var(--paper); }
+.command-arrow svg { width: 20px; height: 20px; }
+/* Heading as wide as the page, the text under the title. */
+.wide-heading { padding-block: 0 var(--space-demo); }
+.wide-heading h2, .wide-heading p { max-width: none; }
+
+.obstacle-section, .specimen-section { padding-block: var(--space); }
+.obstacle-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: clamp(280px, 44svh, 460px);
+  overflow: hidden;
+  border: 1px solid var(--guide);
+  background: radial-gradient(circle, var(--guide) .85px, transparent 1.15px) center / 18px 18px;
+}
+.obstacle-word { font-size: clamp(64px, 14vw, 200px); font-weight: 700; line-height: .9; letter-spacing: -.065em; white-space: nowrap; }
+.specimens { display: grid; gap: 10px; }
+.specimen-row { display: grid; grid-template-columns: 8.5rem repeat(5, minmax(0, 1fr)); gap: 10px; }
+.specimen-label { display: grid; align-content: start; gap: 4px; font: .78rem/1.3 var(--mono); }
+.specimen-label code { overflow-wrap: anywhere; }
+.specimen-label span { color: var(--muted); font-size: .68rem; }
+.specimen { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; min-width: 0; margin: 0; border: 1px solid var(--guide); }
+.specimen-stage { display: grid; place-items: center; aspect-ratio: 4 / 3; }
+.specimen-art { width: 54%; height: auto; aspect-ratio: 1; }
+.specimen figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 6px; padding: 7px 9px; border-top: 1px solid var(--guide); color: var(--muted); font: .68rem/1.3 var(--mono); white-space: nowrap; }
+.specimen figcaption code { overflow: hidden; color: var(--accent); text-overflow: ellipsis; }
+/* The last of each row is the page's own: a dashed frame, to fill in. */
+.specimen--yours { border: 1px dashed var(--ink); }
+.specimen--yours figcaption { border-top-style: dashed; }
+.motion-tile svg { width: 54%; height: auto; aspect-ratio: 1; }
+
+.fallback-section { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(20px, 6vw, 84px); align-items: center; padding-block: var(--space); }
+.fallback-section .section-heading { padding: 0; }
+.fallback-toggle { justify-self: start; margin-top: 8px; }
+.fallback-sheet { min-width: 0; border: 1px solid var(--guide); }
+.fallback-list { margin: 0; padding: 4px 16px; }
+.fallback-list > div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 11px 0; border-bottom: 1px dashed var(--line); font: .78rem/1.4 var(--mono); }
+.fallback-list > div:last-child { border-bottom: 0; }
+.fallback-list dt { color: var(--muted); }
+.fallback-list dd { display: flex; align-items: center; gap: 8px; margin: 0; text-align: right; }
+.fallback-list dd::before { content: ""; flex: none; width: 7px; height: 7px; background: var(--blue); }
+.fallback-list dd[data-state="off"]::before { background: var(--red); border-radius: 50%; }
+
+.next-steps h2 {
+  font-size: clamp(32px, 4.1vw, 62px);
+  line-height: 1.02;
+  letter-spacing: -.049em;
+  text-wrap: balance;
+}
+
+.code-preview {
+  display: grid;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+  gap: clamp(20px, 6vw, 84px);
+  align-items: center;
+  padding-block: var(--space);
+}
+.code-preview .section-heading { padding: 0; }
+.next-steps { padding-block: var(--space); }
+.resource-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: var(--space-demo); }
+.resource-card {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  min-height: 100%;
+  padding: clamp(16px, 3vw, 30px);
+  border: 1px solid var(--guide);
+  text-decoration: none;
+}
+.resource-card:first-child, .resource-card:hover { background: var(--ink); color: var(--paper); }
+.resource-card:first-child:hover { background: var(--paper); color: var(--ink); }
+.resource-card strong { font-size: clamp(17px, 2vw, 26px); }
+.resource-card > span { max-width: 40ch; }
+
+footer { border-top: 1px solid var(--line); padding-block: 22px; }
+footer .page { display: flex; flex-wrap: wrap; align-items: center; gap: 14px clamp(14px, 3vw, 32px); }
+footer nav { display: flex; gap: clamp(14px, 3vw, 32px); margin-left: auto; }
+footer nav a { text-decoration: none; }
+footer span { color: var(--muted); }
+
+
+/* Between phone and desktop the specimens take the whole width, under their label. */
+@media (max-width: 1000px) {
+  .specimen-row { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .specimen-label { grid-column: 1 / -1; grid-template-columns: auto 1fr; align-items: baseline; gap: 10px; }
+}
+
+@media (max-width: 680px) {
+  .hero { grid-template-columns: minmax(0, 1fr); grid-template-areas: "copy" "demo" "actions"; gap: 18px; padding-block: 26px 36px; }
+  .hero h1 { font-size: clamp(36px, 15.5cqi, 66px); }
+  .hero-copy p { margin-top: 12px; }
+  .hero-stage { aspect-ratio: 1.42; }
+  .hero-actions { justify-self: stretch; }
+  .install { flex: 1 0 auto; }
+  .chapter-layout, .code-preview, .command-section, .fallback-section, .resource-links { grid-template-columns: minmax(0, 1fr); }
+  .command-section, .fallback-section, .code-preview { row-gap: var(--space-demo); }
+  /* Three by two: the label takes the first cell. */
+  .specimen-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .specimen-label { grid-column: auto; grid-template-columns: minmax(0, 1fr); gap: 4px; font-size: .7rem; }
+  .specimen-stage { aspect-ratio: 1; }
+  .specimen-art, .motion-tile svg { width: 66%; }
+  .specimen--yours figcaption span { display: none; }
+  .fallback-list > div { font-size: .72rem; }
+  .code-bar-meta { display: none; }
+  .scroll-chapter:nth-of-type(n) .chapter-copy, .scroll-chapter:nth-of-type(n) .travel-mark { grid-area: auto; }
+  .travel-mark { width: clamp(160px, 60vw, 320px); }
+  /* Room for the rail, which takes the whole margin here. */
+  .examples { --rail: 9px; }
+  :root[data-morph-on] .chapter-layout { padding-left: 14px; }
+  .command-stage { min-height: 180px; }
+  .command-stage img { width: min(62%, 230px); }
+  .story-slide { grid-template-columns: minmax(0, 1fr); align-content: center; }
+  .story-slide { --slide-art-size: min(62vw, 290px, 33svh); }
+  .story-slide > div:not(.story-diagram) { grid-area: 2 / 1; }
+  [data-diagram="settle"] + div { margin-top: 14px; }
+  .story-slide p { font-size: .92rem; }
+}
+
+@media (max-height: 500px) and (max-width: 680px) {
+  :root[data-morph-on] .story-stage { padding-top: calc(var(--header) + 10px); gap: 8px; }
+  :root[data-morph-on] { --stage-end: 58px; }
+  .story-slide { grid-template-columns: minmax(0, .65fr) minmax(0, 1fr); gap: 14px; }
+  .story-slide { --slide-art-size: min(28vw, 36svh); }
+  .story-slide > div:not(.story-diagram) { grid-area: 1 / 2; }
+}

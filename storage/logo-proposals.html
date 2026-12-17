@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>moteflux — Logo proposals</title>
+  <style>
+    :root { --paper: #f8f5ee; --panel: #efebe1; --ink: #1c1c18; --muted: #6b675d; }
+    body { margin: 0; padding: 24px; background: var(--panel); color: var(--ink); font: 14px/1.4 system-ui, sans-serif; }
+    h1 { margin: 0 0 6px; font-size: 28px; letter-spacing: -.03em; }
+    p { margin: 0 0 20px; color: var(--muted); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 22px; }
+    figure { margin: 0; display: grid; gap: 6px; }
+    .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .big { display: grid; place-items: center; aspect-ratio: 1; background: var(--paper); }
+    .big img { width: 84%; }
+    .row { display: flex; gap: 10px; align-items: center; padding: 8px 10px; font: 700 16px system-ui; letter-spacing: -.02em; }
+    .light { background: var(--paper); }
+    .dark { background: var(--ink); color: var(--paper); }
+    .icons { margin-left: auto; display: flex; gap: 6px; }
+    figcaption { font: 13px ui-monospace, monospace; color: var(--muted); }
+    figcaption b { color: var(--ink); font-size: 15px; }
+  </style>
+</head>
+<body>
+  <h1>Logo proposals</h1>
+  <p>Each mark on a diagonal and on a square, then at header and favicon size on light and dark.</p>
+  <div class="grid" id="grid"></div>
+  <script>
+    const names = ['a-several-motes', 'b-target', 'c-flux', 'd-eclipse', 'e-orbit', 'f-halo', 'g-twin', 'h-satellite',
+      'i-ring-trail', 'j-crescent', 'k-offset-core', 'l-bead', 'm-gradient', 'n-lens', 'o-several-ii', 'p-nested-ring'];
+    const title = name => name.slice(2).replace(/-/g, ' ').replace(/^./, letter => letter.toUpperCase());
+    const row = (theme, name) => `<div class="row ${theme}"><img src="images/logo-proposals/square/${name}.svg" width="30" alt="">moteflux
+      <span class="icons"><img src="images/logo-proposals/circles/${name}.svg" width="16" alt=""><img src="images/logo-proposals/square/${name}.svg" width="16" alt=""></span></div>`;
+    document.querySelector('#grid').innerHTML = names.map((name, index) => `
+      <figure>
+        <div class="pair">
+          <div class="big"><img src="images/logo-proposals/circles/${name}.svg" alt=""></div>
+          <div class="big"><img src="images/logo-proposals/square/${name}.svg" alt=""></div>
+        </div>
+        ${row('light', name)}${row('dark', name)}
+        <figcaption><b>${index + 1}</b> · ${title(name)}</figcaption>
+      </figure>`).join('');
+  </script>
+</body>
+</html>

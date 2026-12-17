@@ -1,0 +1,190 @@
+/* What the landing page and the playground share: colors, header, buttons, code, the obstacle disk. */
+@font-face {
+  font-family: Ioskeley;
+  src: url("../fonts/IoskeleyMono-Regular.woff2") format("woff2");
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+  --paper: #f7f5ed;
+  --panel: #eeece2;
+  --ink: #1c1c19;
+  --muted: #58564f;
+  --line: #cfccbe;
+  --guide: #8d887a;
+  --red: #d33f2a;
+  --blue: #244cc7;
+  --yellow: #f2b830;
+  --gold-text: #805800;
+  --accent: #b13223;
+  --sans: "Helvetica Neue", Arial, sans-serif;
+  --mono: Ioskeley, ui-monospace, monospace;
+  --page: min(1200px, 100% - 2 * clamp(18px, 5vw, 72px));
+  --header: 62px;
+  /* Above and below every section, and between a heading and what it presents. */
+  --space: clamp(36px, 7vw, 92px);
+  --space-demo: clamp(20px, 3vw, 32px);
+  --morph-z: 10;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #171714;
+  --panel: #22221d;
+  --ink: #f5f0e2;
+  --muted: #bdb8a8;
+  --line: #414037;
+  --guide: #8c887a;
+  --red: #ed6049;
+  --blue: #7893ff;
+  --yellow: #f2bb3d;
+  --gold-text: var(--yellow);
+  --accent: #ff8873;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.5 var(--sans); }
+h1, h2, h3, p, pre, figure, ol { margin: 0; }
+button, input { font: inherit; }
+button { color: inherit; }
+a { color: inherit; text-underline-offset: .25em; }
+a:hover { color: var(--blue); }
+a, button, input { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+code { font-family: var(--mono); }
+p code { color: var(--accent); font-size: .88em; overflow-wrap: anywhere; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--paper);
+  border-bottom: 1px solid transparent;
+  transition: border-color .2s;
+}
+/* The line shows only once the page slides under the header. */
+.site-header.is-scrolled { border-color: var(--line); }
+
+.header-inner { min-height: var(--header); display: flex; align-items: center; gap: clamp(14px, 3vw, 38px); }
+.wordmark { display: flex; align-items: center; gap: 9px; font-size: 19px; font-weight: 700; letter-spacing: -.055em; text-decoration: none; }
+.site-header nav { display: flex; align-items: center; gap: clamp(14px, 3vw, 32px); margin-left: auto; }
+.site-header nav a, footer nav, footer span { font-size: .94rem; }
+.site-header nav a { white-space: nowrap; text-decoration: none; }
+.theme { display: grid; flex: none; width: 42px; height: 42px; place-items: center; padding: 0; border: 1px solid var(--guide); background: transparent; cursor: pointer; }
+.theme:hover { background: var(--panel); }
+.header-tools { display: flex; }
+.header-tools .theme:not([hidden]) + .theme { border-left: 0; }
+/* Like a player: pause while the particles run, play to bring them back. */
+#motion-off:not([aria-pressed="true"]) .icon-play,
+#motion-off[aria-pressed="true"] .icon-pause { display: none; }
+
+/* Filled with ink; hovering swaps ink and paper. */
+.button {
+  display: inline-grid;
+  place-items: center;
+  min-height: 46px;
+  padding-inline: 20px;
+  border: 1px solid var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+.button:hover { border-color: var(--guide); background: var(--paper); color: var(--ink); }
+
+.segments { display: flex; }
+.segments button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  background: var(--paper);
+  cursor: pointer;
+}
+
+.segments button + button { border-left: 1px solid var(--guide); }
+.segments button:hover { background: var(--panel); }
+.segments button[aria-pressed="true"] { box-shadow: inset 0 -3px var(--ink); }
+
+/* Shapes and colors of the logo: triangle for SVG, square for text, circle for images. */
+.dot { display: inline-block; flex: none; width: 9px; height: 9px; background: var(--red); }
+.dot--blue { background: var(--blue); border-radius: 50%; }
+.dot--yellow { background: var(--yellow); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+
+/* Small mono labels: a numbered index, a name and the option or API the section shows. */
+.eyebrow { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 0 0 18px; color: var(--muted); font: .72rem/1.4 var(--mono); letter-spacing: .02em; text-transform: uppercase; }
+.eyebrow > span { color: var(--ink); }
+.eyebrow > span::after { content: " —"; color: var(--guide); }
+.eyebrow code { padding: 1px 6px; border: 1px solid var(--line); color: var(--accent); font-size: .95em; text-transform: none; letter-spacing: 0; }
+
+.obstacle-disk {
+  position: absolute;
+  left: 10%;
+  top: 20%;
+  z-index: calc(var(--morph-z) + 1);
+  display: grid;
+  place-items: center;
+  width: clamp(72px, 10vw, 132px);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: var(--blue);
+  color: var(--paper);
+  font: .78rem/1 var(--mono);
+  user-select: none;
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--blue) 18%, transparent);
+  cursor: grab;
+  touch-action: none;
+}
+.obstacle-disk:active { cursor: grabbing; }
+.obstacle-disk.is-gliding { transition: left 2.6s cubic-bezier(.45, 0, .25, 1), top 2.6s cubic-bezier(.45, 0, .25, 1); }
+:root:not([data-morph-on]) .obstacle-disk { display: none; }
+
+.code-window { min-width: 0; border: 1px solid var(--guide); }
+.code-bar { display: flex; align-items: center; gap: 14px; padding: 9px 14px; border-bottom: 1px solid var(--guide); font: .72rem/1.4 var(--mono); }
+.code-bar-meta { margin-left: auto; color: var(--muted); }
+.code-dots { display: flex; gap: 6px; }
+/* The shapes of the logo. */
+.code-dots i { width: 8px; height: 8px; background: var(--yellow); clip-path: polygon(50% 0, 100% 100%, 0 100%); }
+.code-dots i:nth-child(2) { background: var(--red); clip-path: none; }
+.code-dots i:nth-child(3) { background: var(--blue); border-radius: 50%; clip-path: none; }
+.code {
+  overflow-x: auto;
+  padding: clamp(16px, 3vw, 32px);
+  white-space: pre-wrap;
+  font: clamp(.74rem, 1.15vw, .92rem)/1.8 var(--mono);
+}
+
+.t-comment { color: var(--muted); font-style: italic; }
+.t-string { color: var(--blue); }
+.t-keyword { font-weight: 700; }
+.t-tag, .t-attr, .t-punct { color: var(--muted); }
+.t-api { color: var(--accent); font-weight: 700; }
+
+@media (max-width: 680px) {
+  :root { --header: 56px; }
+  .header-inner { gap: 12px; }
+  .site-header nav { gap: 12px; }
+  .site-header nav a { font-size: .86rem; }
+  .theme { width: 36px; height: 38px; }
+}
+
+/* No room for the name in the header: the mark stays, the name is still read aloud. */
+@media (max-width: 374px) {
+  .site-header .wordmark { gap: 0; font-size: 0; }
+}
+
+@media (max-width: 345px) {
+  .segments button { padding-inline: 9px; }
+}
+
+@media (forced-colors: active) {
+  .segments button[aria-pressed="true"] { outline: 2px solid Highlight; outline-offset: -3px; }
+}

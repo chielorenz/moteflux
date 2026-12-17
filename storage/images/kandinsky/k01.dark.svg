@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+  <circle cx="75.4" cy="81.4" r="66" fill="#22262f"/>
+  <path d="M62.1 69L186.3 184.7" fill="none" stroke="#f5f0e2" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M202 38L134.3 78" fill="none" stroke="#f5f0e2" stroke-width="1.4" stroke-linecap="round"/>
+  <path d="M202 38L119.4 76.1" fill="none" stroke="#f5f0e2" stroke-width="2" stroke-linecap="round"/>
+  <path d="M202 38L104.2 71.5" fill="none" stroke="#f5f0e2" stroke-width="2.8" stroke-linecap="round"/>
+  <path d="M202 38L113.4 58.6" fill="none" stroke="#f5f0e2" stroke-width="2" stroke-linecap="round"/>
+  <path d="M202 38L124 47.9" fill="none" stroke="#f5f0e2" stroke-width="1.4" stroke-linecap="round"/>
+  <path d="M104.1 127L161.1 130.5" fill="none" stroke="#f5f0e2" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M103.7 133L160.7 136.5" fill="none" stroke="#f5f0e2" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M103.3 138.9L160.3 142.5" fill="none" stroke="#f5f0e2" stroke-width="1.6" stroke-linecap="round"/>
+  <circle cx="75.4" cy="81.4" r="45.5" fill="#ed6049"/>
+  <circle cx="75.4" cy="81.4" r="35.5" fill="#f5f0e2"/>
+  <circle cx="75.4" cy="81.4" r="16.4" fill="#7893ff"/>
+  <path fill="#ed6049" d="M170 123.2L186 204.8L142.2 204.8Z"/>
+  <path d="M124.7 180.3L203.6 168.1" fill="none" stroke="#f5f0e2" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M138.7 46.4c18.6 -18 33.5 -18 37.2 0s18.6 18 37.2 0" fill="none" stroke="#f5f0e2" stroke-width="3.2" stroke-linecap="round"/>
+  <circle cx="53.2" cy="168.9" r="7" fill="#7893ff"/>
+  <circle cx="37.7" cy="184.3" r="5" fill="#ed6049"/>
+  <circle cx="92.3" cy="166.8" r="8" fill="#ed6049"/>
+  <circle cx="102.5" cy="187.2" r="5" fill="none" stroke="#7893ff" stroke-width="2.2"/>
+  <path d="M49.6 192.7h22m-22 7h22m-15-14v21m8-21v21" fill="none" stroke="#f5f0e2" stroke-width="1.8" stroke-linecap="round"/>
+  <g transform="translate(141.4 58.7) rotate(24 9 9)"><path d="M0 0h6v6h-6Z" fill="#f2bb3d"/><path d="M0 6h6v6h-6Z" fill="#7893ff"/><path d="M0 12h6v6h-6Z" fill="#ed6049"/><path d="M6 0h6v6h-6Z" fill="#ed6049"/><path d="M6 6h6v6h-6Z" fill="#f2bb3d"/><path d="M6 12h6v6h-6Z" fill="#7893ff"/><path d="M12 0h6v6h-6Z" fill="#7893ff"/><path d="M12 6h6v6h-6Z" fill="#ed6049"/><path d="M12 12h6v6h-6Z" fill="#f2bb3d"/></g>
+</svg>

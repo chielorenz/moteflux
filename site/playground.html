@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>moteflux — Playground</title>
+  <meta name="description" content="Pick the shapes, tune how moteflux turns one into the next, and copy the code.">
+  <link rel="icon" type="image/svg+xml" href="./images/logo/riga-square.svg" media="(prefers-color-scheme: light)">
+  <link rel="icon" type="image/svg+xml" href="./images/logo/riga-square.dark.svg" media="(prefers-color-scheme: dark)">
+  <script>
+    {
+      let saved;
+      try { saved = localStorage.getItem('moteflux:theme'); } catch {}
+      const system = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.dataset.theme = saved === 'light' || saved === 'dark' ? saved : system;
+    }
+  </script>
+  <link rel="stylesheet" href="./shared/base.css">
+  <link rel="stylesheet" href="./playground/style.css">
+  <script type="module" src="./playground/main.js"></script>
+</head>
+<body>
+  <header class="site-header is-scrolled">
+    <div class="header-inner">
+      <a class="wordmark" href="./">
+        <img class="logo-light" src="./images/logo/riga.svg" width="51" height="22" alt=""><img class="logo-dark" src="./images/logo/riga.dark.svg" width="51" height="22" alt="">
+        moteflux
+      </a>
+      <nav aria-label="Main">
+        <a href="https://github.com/chielorenz/moteflux#readme">Docs</a>
+      </nav>
+      <button class="theme" id="theme" type="button" aria-label="Switch color theme" hidden>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+          <circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16Z" fill="currentColor"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <h1 class="sr-only">Playground</h1>
+
+    <section class="preview" aria-label="Preview">
+      <div class="stage is-building">
+        <div class="scroll-preview" tabindex="0" role="region" aria-label="Stage">
+          <div class="lab-page" id="lab-page"></div>
+          <div class="scroll-space" aria-hidden="true"></div>
+        </div>
+        <div class="obstacle-disk" data-morph-obstacle tabindex="0" role="img" aria-label="Obstacle disk: drag it, or move it with the arrow keys" hidden><span aria-hidden="true">DRAG ME</span></div>
+        <output class="stats" id="stats" aria-live="off" hidden></output>
+      </div>
+      <div class="transport">
+        <button id="play" class="tool" type="button" aria-pressed="false" disabled>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+            <path class="icon-play" d="M7 4.5 19.5 12 7 19.5Z"/>
+            <path class="icon-pause" d="M6 5h4v14H6zM14 5h4v14h-4z"/>
+          </svg>
+          <span>Play</span>
+        </button>
+        <div class="timeline">
+          <div class="snap-marks" aria-hidden="true" hidden></div>
+          <div class="timeline-pins" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <input id="timeline" type="range" min="0" max="3" step=".001" value="0" aria-label="Position">
+          <output class="timeline-marker" for="timeline" aria-hidden="true">1.00</output>
+        </div>
+      </div>
+      <p id="status" class="notice" role="status" hidden></p>
+    </section>
+
+    <div class="target-cards" id="target-cards" role="group" aria-label="Shapes"></div>
+
+    <section class="panel" aria-labelledby="panel-title">
+      <div class="panel-header">
+        <div class="panel-title">
+          <h2 id="panel-title">Settings</h2>
+          <button type="reset" class="tool" form="parameters">Reset</button>
+        </div>
+        <label class="sr-only" for="preset">Preset</label>
+        <div class="presets">
+          <select id="preset"></select>
+          <button type="button" class="tool" id="save-config">Save</button>
+          <button type="button" class="tool" id="delete-config" disabled>Delete</button>
+        </div>
+      </div>
+      <form id="parameters">
+        <fieldset>
+          <legend class="eyebrow">Particles</legend>
+          <div class="control">
+            <label for="particle">Particle</label>
+            <select id="particle" data-option></select>
+          </div>
+          <div class="control">
+            <label for="pattern">Pattern</label>
+            <select id="pattern" data-option></select>
+          </div>
+          <div class="control">
+            <label for="sizing">Amount</label>
+            <select id="sizing">
+              <option value="count">Fixed count</option>
+              <option value="spacing">Fixed spacing</option>
+            </select>
+          </div>
+          <div class="control" data-when="counted">
+            <label for="count">Count</label>
+            <input id="count" data-option type="range" min="128" max="6000" step="4">
+            <output for="count"></output>
+          </div>
+          <div class="control" data-when="spaced">
+            <label for="spacing">Spacing</label>
+            <input id="spacing" data-option type="range" min="2" max="16" step=".5" value="6" data-unit=" px">
+            <output for="spacing"></output>
+          </div>
+          <div class="control">
+            <label for="dotSize">Size</label>
+            <input id="dotSize" data-option type="range" min="1" max="16" step=".1" data-unit=" px">
+            <output for="dotSize"></output>
+          </div>
+          <label class="check" data-when="spin"><input id="spin" data-option type="checkbox"> Random rotation</label>
+        </fieldset>
+        <fieldset>
+          <legend class="eyebrow">Motion</legend>
+          <div class="control" data-when="timed">
+            <label for="duration">Duration</label>
+            <input id="duration" data-option type="range" min="100" max="3000" step="10" data-unit=" ms">
+            <output for="duration"></output>
+          </div>
+          <div class="control">
+            <label for="easing">Easing</label>
+            <select id="easing" data-option>
+              <option value="cubic-bezier(0.25, 1, 0.5, 1)">Default</option>
+              <option value="linear">Linear</option>
+              <option value="ease">Ease</option>
+              <option value="ease-in">Ease in</option>
+              <option value="ease-out">Ease out</option>
+              <option value="ease-in-out">Ease in out</option>
+              <option value="cubic-bezier(0.34, 1.56, 0.64, 1)">Overshoot</option>
+              <option value="steps(6)">Steps</option>
+              <option value="ballDrop">Custom: ball drop</option>
+            </select>
+          </div>
+          <div class="control">
+            <label for="stagger">Stagger</label>
+            <input id="stagger" data-option type="range" min="0" max="2" step=".05">
+            <output for="stagger"></output>
+          </div>
+          <div class="control">
+            <label for="drift">Drift</label>
+            <input id="drift" data-option type="range" min="0" max=".5" step=".005">
+            <output for="drift"></output>
+          </div>
+          <div class="control">
+            <label for="spring">Spring</label>
+            <input id="spring" data-option type="range" min="0" max="200" step="1" data-zero="off">
+            <output for="spring"></output>
+          </div>
+          <div class="control" data-when="spring">
+            <label for="bounce">Bounce</label>
+            <input id="bounce" data-option type="range" min="0" max=".9" step=".05">
+            <output for="bounce"></output>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend class="eyebrow">Trail</legend>
+          <div class="control">
+            <label for="trailMode">Behind them</label>
+            <select id="trailMode">
+              <option value="off">Nothing</option>
+              <option value="fade">A trace that fades</option>
+              <option value="path">The whole path</option>
+            </select>
+          </div>
+          <div class="control" data-when="trailFade">
+            <label for="trail">Fades in</label>
+            <input id="trail" data-option type="range" min="20" max="2000" step="20" value="400" data-unit=" ms">
+            <output for="trail"></output>
+          </div>
+          <div class="control" data-when="trailPath">
+            <label for="trailLength">Length</label>
+            <input id="trailLength" data-option type="range" min="0" max="1" step=".01">
+            <output for="trailLength"></output>
+          </div>
+          <div class="control" data-when="trail">
+            <label for="trailShare">Share</label>
+            <input id="trailShare" data-option type="range" min="0" max="1" step=".01">
+            <output for="trailShare"></output>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend class="eyebrow">Navigation</legend>
+          <div class="control">
+            <label for="navigation">Driven by</label>
+            <select id="navigation" data-option>
+              <option value="scrub">Scroll</option>
+              <option value="snap">Scroll, with snap</option>
+              <option value="manual">Your code</option>
+            </select>
+          </div>
+          <div class="control" data-when="scroll">
+            <label for="layout">Shapes</label>
+            <select id="layout">
+              <option value="pinned">Pinned, side by side</option>
+              <option value="page">Down a page</option>
+            </select>
+          </div>
+          <div class="control" data-when="snap">
+            <label for="snapRadius">Snap radius</label>
+            <input id="snapRadius" data-option type="range" min=".01" max=".5" step=".01">
+            <output for="snapRadius"></output>
+          </div>
+          <div class="control" data-when="page">
+            <label for="anchor">Anchor</label>
+            <input id="anchor" data-option type="range" min="0" max="1" step=".01">
+            <output for="anchor"></output>
+          </div>
+          <div class="control" data-when="page">
+            <label for="hold">Hold</label>
+            <input id="hold" data-option type="range" min="0" max="1" step=".01">
+            <output for="hold"></output>
+          </div>
+          <label class="check" data-when="page"><input id="keepInView" data-option type="checkbox"> Keep the morph in view</label>
+        </fieldset>
+        <fieldset>
+          <legend class="eyebrow">At rest</legend>
+          <label class="check"><input id="solid" data-option type="checkbox"> Show the real element</label>
+          <div class="control" data-when="solid">
+            <label for="fadeIn">Fade in</label>
+            <input id="fadeIn" data-option type="range" min="0" max="2000" step="4" data-unit=" ms">
+            <output for="fadeIn"></output>
+          </div>
+          <div class="control" data-when="solid">
+            <label for="fadeOut">Fade out</label>
+            <input id="fadeOut" data-option type="range" min="0" max="2000" step="4" data-unit=" ms">
+            <output for="fadeOut"></output>
+          </div>
+          <div class="control">
+            <label for="idle">Idle sway</label>
+            <input id="idle" data-option type="range" min="0" max="8" step=".1" data-unit=" px">
+            <output for="idle"></output>
+          </div>
+        </fieldset>
+        <fieldset data-when="spring">
+          <legend class="eyebrow">Pointer</legend>
+          <div class="control">
+            <label for="pointer">Pushes</label>
+            <select id="pointer" data-option>
+              <option value="off">Never</option>
+              <option value="move">While moving</option>
+              <option value="hover">While hovering</option>
+            </select>
+          </div>
+          <div class="control" data-when="pointer">
+            <label for="pointerRadius">Radius</label>
+            <input id="pointerRadius" data-option type="range" min="0" max="220" step="1" data-unit=" px">
+            <output for="pointerRadius"></output>
+          </div>
+          <div class="control" data-when="pointer">
+            <label for="pointerForce">Force</label>
+            <input id="pointerForce" data-option type="range" min="0" max="200" step="1">
+            <output for="pointerForce"></output>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend class="eyebrow">Stage</legend>
+          <label class="check"><input id="ball" type="checkbox"> An obstacle to drag</label>
+          <label class="check"><input id="outlines" type="checkbox" checked> Show the other shapes</label>
+          <label class="check"><input id="show-stats" type="checkbox"> Performance</label>
+        </fieldset>
+      </form>
+      <div class="panel-footer">
+        <button type="button" class="tool" id="copy-config">Copy config</button>
+        <button type="button" class="button" id="open-export" aria-haspopup="dialog">Export</button>
+      </div>
+    </section>
+
+  </main>
+
+  <div id="help" class="help-bubble" popover="manual" role="tooltip"><code></code><p></p></div>
+  <p id="copy-status" class="sr-only" role="status"></p>
+
+  <dialog id="export" aria-labelledby="export-title">
+    <h2 id="export-title" class="sr-only">Export</h2>
+    <div class="export-top">
+      <div class="segments" role="group" aria-label="What to export">
+        <button type="button" data-export="config" aria-pressed="true">Config</button>
+        <button type="button" data-export="html" aria-pressed="false">HTML</button>
+        <button type="button" data-export="react" aria-pressed="false">React</button>
+        <button type="button" data-export="vue" aria-pressed="false">Vue</button>
+        <button type="button" data-export="svelte" aria-pressed="false">Svelte</button>
+      </div>
+      <button type="button" class="export-close" id="close-export" aria-label="Close">
+        <svg viewBox="0 0 18 18" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 3 15 15M15 3 3 15"/></svg>
+      </button>
+    </div>
+    <nav class="export-files" id="export-files" aria-label="Files"></nav>
+    <div class="export-file">
+      <div class="export-bar">
+        <span id="export-name"></span>
+        <button type="button" class="tool" id="copy-file">Copy</button>
+      </div>
+      <pre class="code" tabindex="0" aria-labelledby="export-name"><code id="export-code"></code></pre>
+    </div>
+    <div class="export-actions" id="export-actions">
+      <p id="export-note"></p>
+      <button type="button" class="tool" id="download">Download .zip</button>
+      <button type="button" class="button" id="open-project" title="Sends this project to stackblitz.com">Open in StackBlitz</button>
+    </div>
+  </dialog>
+</body>
+</html>

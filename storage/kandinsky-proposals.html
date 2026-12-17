@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>moteflux — Kandinsky compositions</title>
+  <style>
+    body { margin: 0; padding: 24px; background: #eeece2; color: #1c1c19; font: 14px/1.4 system-ui, sans-serif; }
+    h1 { margin: 0 0 6px; font-size: 28px; letter-spacing: -.03em; }
+    p { margin: 0 0 20px; color: #58564f; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+    figure { margin: 0; display: grid; gap: 6px; }
+    .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .pair img { width: 100%; display: block; aspect-ratio: 1; }
+    .light { background: #f7f5ed; } .dark { background: #171714; }
+    figcaption { font: 13px ui-monospace, monospace; color: #58564f; }
+    figcaption b { color: #1c1c19; font-size: 15px; }
+  </style>
+</head>
+<body>
+  <h1>Kandinsky compositions</h1>
+  <p>Sixteen compositions after the three studies, on the light and the dark theme.</p>
+  <div class="grid" id="grid"></div>
+  <script>
+    document.querySelector('#grid').innerHTML = Array.from({ length: 16 }, (_, index) => {
+      const name = `k${String(index + 1).padStart(2, '0')}`;
+      return `<figure><div class="pair"><img class="light" src="images/kandinsky/${name}.svg" alt=""><img class="dark" src="images/kandinsky/${name}.dark.svg" alt=""></div><figcaption><b>${index + 1}</b></figcaption></figure>`;
+    }).join('');
+  </script>
+</body>
+</html>

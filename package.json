@@ -1,0 +1,72 @@
+{
+  "name": "moteflux",
+  "version": "0.1.0",
+  "description": "Morphs text, SVGs, images and shapes into each other with particles, on one WebGL canvas, with no dependencies.",
+  "keywords": [
+    "particles",
+    "morph",
+    "webgl",
+    "animation",
+    "scroll",
+    "text",
+    "svg",
+    "scrollytelling"
+  ],
+  "author": "Luca Lorenzini",
+  "homepage": "https://github.com/chielorenz/moteflux#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/chielorenz/moteflux.git"
+  },
+  "bugs": "https://github.com/chielorenz/moteflux/issues",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./motions": {
+      "types": "./dist/motions.d.ts",
+      "import": "./dist/motions.js"
+    },
+    "./particles": {
+      "types": "./dist/particles.d.ts",
+      "import": "./dist/particles.js"
+    },
+    "./patterns": {
+      "types": "./dist/patterns.d.ts",
+      "import": "./dist/patterns.js"
+    },
+    "./presets": {
+      "types": "./dist/presets.d.ts",
+      "import": "./dist/presets.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "types": "./dist/index.d.ts",
+  "module": "./dist/index.js",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsdown",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit -p . && tsc --noEmit -p test",
+    "perf": "PERF=1 vitest run test/perf.test.ts --silent=false",
+    "dev": "tsdown && vite site --open",
+    "build:site": "tsdown && vite build site",
+    "test:browser": "tsdown && node test/browser/smoke.mjs && node test/browser/playground.mjs && node test/browser/landing.mjs && node test/browser/regressions.mjs",
+    "prepublishOnly": "pnpm typecheck && pnpm test && pnpm build"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "playwright": "^1.65.2",
+    "shiki": "^4.6.1",
+    "tsdown": "^0.23.8",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
+  }
+}
