@@ -232,10 +232,8 @@ await page.context().route('https://stackblitz.com/**', route => {
   posted = { url: route.request().url(), data: new URLSearchParams(route.request().postData()) };
   return route.fulfill({ body: '' });
 });
-const library = [
-  'moteflux/package.json', 'moteflux/dist/index.js', 'moteflux/dist/index.d.ts',
-  'moteflux/dist/attributes/react.d.ts', 'moteflux/dist/attributes/html-data.json', 'moteflux/dist/web-types.json',
-];
+// The library comes from npm, at this version: no copy of it is in the project.
+const { version } = JSON.parse(await readFile(new URL('../../package.json', import.meta.url), 'utf8'));
 // How each project's editor learns the data-morph-* attributes: types where the framework checks them, VS Code's data elsewhere.
 const editor = {
   react: files => files.get('tsconfig.json')?.includes('"moteflux/attributes/react"'),
@@ -255,7 +253,8 @@ for (const [framework, file, needs] of [['react', 'src/App.tsx', 'react'], ['vue
   const [download] = await Promise.all([page.waitForEvent('download'), page.click('#download')]);
   // The directory of a zip lists its paths as plain text.
   const archive = (await readFile(await download.path())).toString('latin1');
-  const inZip = [file, configFile, 'package.json', ...library].filter(path => !archive.includes(`moteflux-${framework}/${path}`));
+  const inZip = [file, configFile, 'package.json'].filter(path => !archive.includes(`moteflux-${framework}/${path}`));
+  if (archive.includes(`moteflux-${framework}/moteflux/`)) inZip.push('a copy of the library');
   check(`${framework} downloads`, download.suggestedFilename() === `moteflux-${framework}.zip` && inZip.length === 0, inZip);
 
   posted = null;
@@ -268,7 +267,9 @@ for (const [framework, file, needs] of [['react', 'src/App.tsx', 'react'], ['vue
   const { dependencies = {}, devDependencies = {} } = JSON.parse(files.get('package.json') ?? '{}');
   const problems = [
     ...(needs in { ...dependencies, ...devDependencies } ? [] : [`no ${needs}`]),
-    ...[file, configFile, 'index.html', ...library].filter(path => !files.has(path)),
+    ...(dependencies.moteflux === `^${version}` ? [] : [`moteflux ${dependencies.moteflux}`]),
+    ...[file, configFile, 'index.html'].filter(path => !files.has(path)),
+    ...[...files.keys()].filter(path => path.startsWith('moteflux/')),
     // The components hold the very file of the Config tab.
     ...(framework === 'html' || files.get(configFile)?.replace(/\r\n/g, '\n') === settings ? [] : ['other settings']),
     ...(posted?.data.get('project[template]') === 'node' && posted.url.endsWith(encodeURIComponent(file)) ? [] : ['wrong address']),

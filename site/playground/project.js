@@ -2,27 +2,10 @@
 import manifest from '../../package.json';
 import { FRAMEWORKS, documentOf } from './frameworks.js';
 
-/**
- * Until moteflux is on npm the project carries the library's own build (`pnpm build`). Once it is
- * published, put its version here (e.g. `^1.0.0`) and the build is no longer read.
- */
-const PUBLISHED = null;
-const build = import.meta.glob(
-  ['../../dist/*.js', '../../dist/*.d.ts', '../../dist/*.json', '../../dist/attributes/*'],
-  { query: '?raw', import: 'default' },
-);
-
-/** Without a build there is no library to put in, so a project would not run. */
-export const canRun = Boolean(PUBLISHED) || Object.keys(build).length > 0;
+/** The moteflux a project installs from npm: the version of this one, or a later compatible one. */
+const MOTEFLUX = `^${manifest.version}`;
 
 const json = value => `${JSON.stringify(value, null, 2)}\n`;
-
-async function library() {
-  if (PUBLISHED) return {};
-  const { name, version, license, type, exports, 'web-types': webTypes } = manifest;
-  const files = await Promise.all(Object.entries(build).map(async ([path, load]) => [`moteflux/${path.slice('../../'.length)}`, await load()]));
-  return { 'moteflux/package.json': json({ name, version, license, type, exports, 'web-types': webTypes }), ...Object.fromEntries(files) };
-}
 
 // ---- What each framework needs around its component
 
@@ -99,12 +82,11 @@ export async function projectFiles(framework, scene) {
       private: true,
       type: 'module',
       scripts: { dev: 'vite', build: 'vite build' },
-      dependencies: { moteflux: PUBLISHED ?? 'file:./moteflux', ...dependencies },
+      dependencies: { moteflux: MOTEFLUX, ...dependencies },
       // Vite 7: the bundler of Vite 8 is a native program, which StackBlitz can only emulate.
       devDependencies: { vite: '^7.3.0', ...(entry ? { typescript: '^5.9.0' } : {}), ...devDependencies },
       stackblitz: { startCommand: 'npm run dev' },
     }),
-    ...await library(),
   }];
 }
 

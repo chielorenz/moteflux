@@ -7,7 +7,7 @@ import * as custom from '../shared/custom.js';
 import customSource from '../shared/custom.js?raw';
 import { $, $$ } from '../shared/dom.js';
 import { configFile } from './frameworks.js';
-import { canRun, openInStackBlitz, projectFiles } from './project.js';
+import { openInStackBlitz, projectFiles } from './project.js';
 import { changedOptions, stageLayout } from './settings.js';
 import { STORAGE_KEY, load, store } from './storage.js';
 import { zip } from './zip.js';
@@ -123,7 +123,7 @@ function showFile(path) {
   code.parentElement.scrollTo(0, 0);
 }
 
-/** The files in their folders. The library's own build is one line: it is there to run, not to read. */
+/** The files in their folders. */
 function listFiles(main) {
   const folders = Map.groupBy(Object.keys(files), path => path.split('/').slice(0, -1).join('/'));
   // What is written for you comes first, then the editor's settings.
@@ -140,11 +140,6 @@ function listFiles(main) {
     }));
     return group;
   });
-  if (folders.has('moteflux')) {
-    const library = document.createElement('div');
-    library.append(Object.assign(document.createElement('p'), { textContent: 'moteflux/', title: 'The library itself' }));
-    shown.push(library);
-  }
   list.replaceChildren(...shown);
 }
 
@@ -165,7 +160,7 @@ async function showTab(name) {
   if (run !== runs) return;
   files = next;
   list.hidden = alone;
-  for (const button of projectButtons) button.hidden = alone || !canRun;
+  for (const button of projectButtons) button.hidden = alone;
   note.textContent = alone ? 'Only the settings you changed. Pass it to moteflux(config) in your own project.'
     : 'A small page with your settings, ready to run.';
   dialog.classList.toggle('is-config', alone);
