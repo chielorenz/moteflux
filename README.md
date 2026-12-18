@@ -498,7 +498,32 @@ element is then always laid out the same way.
 `moteflux` exports `Moteflux`, `MotefluxOptions`, `MorphGroupHandle`, `MorphEvent`,
 `MorphElement`, `MorphOptions`, `Navigation`, `PointerMode`, `Easing`, `EasingFunction`,
 `ParticleSource`, `DrawParticle`, `Context2D`, `PatternFunction` and `EngineOptions`.
-`Motion` comes from `moteflux/motions`, `Preset` from `moteflux/presets`.
+`Motion` comes from `moteflux/motions`, `Preset` from `moteflux/presets`, and `MorphAttributes` from
+`moteflux/attributes`.
+
+### Attributes in your editor
+
+The options, the instance and the group handle are typed and described, so your editor suggests
+them. For the `data-morph-*` [attributes](#attributes), with their values, tell it where to look.
+
+**React and Vue**: add the attributes to the framework's elements in `tsconfig.json`. A wrong value
+is then also a type error.
+
+```json
+{ "compilerOptions": { "types": ["moteflux/attributes/react"] } }
+```
+
+Use `moteflux/attributes/vue` for Vue. If `types` already lists something, such as `vite/client`,
+add it to the list.
+
+**HTML and Svelte**: Svelte's tools do not check `data-*` attributes, so there it is VS Code's
+HTML data, which its Vue and Svelte extensions read too. In `.vscode/settings.json`:
+
+```json
+{ "html.customData": ["./node_modules/moteflux/dist/attributes/html-data.json"] }
+```
+
+JetBrains IDEs find the attributes on their own, through `web-types` in moteflux's `package.json`.
 
 ## Browser support and limits
 
@@ -532,6 +557,8 @@ playground at `/playground.html`. Both run the sources in `src/`, so a change sh
 | `src/dom/` | What touches the page: reading elements, measuring, the WebGL renderer, the options. |
 | `src/moteflux.ts` | `moteflux()` and the group handles. |
 | `src/*.ts` | The ready-made motions, particles, patterns and presets. |
+| `src/attributes.ts`, `src/attributes/` | The `data-morph-*` attributes for editors: one per option, described like it. Add one there when you add an option. |
+| `tools/` | What the build writes besides the code: the attributes for HTML editors. |
 | `site/` | The landing page and the playground. |
 | `test/` | Unit tests; those that need a browser are in `test/browser/`. |
 

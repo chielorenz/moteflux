@@ -7,6 +7,7 @@ import {
 } from './dom/options';
 import type { ParticleSource } from './dom/sprite';
 
+/** What `moteflux()` takes: any of the group options, for every group, and these. */
 export interface MotefluxOptions extends Partial<MorphOptions>, EngineOptions {
   /**
    * Patterns that attributes and options can name: `data-morph-pattern="spiral"` once
@@ -35,20 +36,29 @@ export interface MotefluxOptions extends Partial<MorphOptions>, EngineOptions {
  * particle count or spacing); calls made while a group is not ready are ignored.
  */
 export interface MorphGroupHandle {
+  /** Its `data-morph-group`. */
   readonly name: string;
+  /** Whether it is built and can morph. */
   readonly ready: boolean;
+  /** The elements of the group, in order: its states. */
   readonly elements: readonly MorphElement[];
+  /** The current position, from 0 to `elements.length - 1`: 1.5 is halfway between the second and third state. */
   readonly progress: number;
-  /** Index the group is heading to. */
+  /** The state it is at, or heading to. */
   readonly index: number;
   /**
    * Morphs straight to a state. Resolves true once the particles have formed it and come to
    * rest (at once without motion), false if another `goTo`, a `seek` or a rebuild comes first.
    */
   goTo(index: number): Promise<boolean>;
+  /**
+   * Jumps to a position, such as 1.5, from 0 to `elements.length - 1`. Use it to tie the morph to
+   * a slider or a timeline of your own. With a scroll navigation it holds until the next scroll.
+   */
   seek(progress: number): void;
+  /** Changes any option of this group; it wins over attributes, presets and `moteflux()`. */
   configure(options: Partial<MorphOptions>): Promise<void>;
-  /** Re-rasterizes every member. */
+  /** Draws every element of the group again. Call it after drawing on a `<canvas>`. */
   rebuild(): Promise<void>;
   /**
    * `progress` on every change of progress, `change` with the index it heads to, `settled`
@@ -58,8 +68,13 @@ export interface MorphGroupHandle {
   on(type: MorphEvent, listener: (value: number) => void): () => void;
 }
 
+/**
+ * What a group handle can listen to with `on()`: `progress` (gets the progress), `change` (the
+ * index it heads to), `settled` (the index it came to rest on), `ready` (the number of states).
+ */
 export type MorphEvent = 'progress' | 'change' | 'settled' | 'ready';
 
+/** What `moteflux()` returns: the groups it found, and switches for all of them. */
 export interface Moteflux {
   /** The named group's handle, once its current build settles. Throws if no element has that group. */
   group(name: string): Promise<MorphGroupHandle>;
@@ -74,6 +89,7 @@ export interface Moteflux {
   enable(): void;
   /** Whether particle rendering is enabled, including by the user's motion preferences. */
   readonly enabled: boolean;
+  /** Stops for good: removes the canvases, the listeners and the styles, and shows the elements. */
   destroy(): void;
 }
 

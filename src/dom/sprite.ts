@@ -10,7 +10,7 @@ export type DrawParticle = (context: Context2D) => void;
  * the target's color, relative to its brightest part: a white or single-color drawing takes the
  * target's color as it is, grays darken it.
  */
-export type ParticleSource = string | DrawParticle | HTMLImageElement | HTMLCanvasElement | OffscreenCanvas | ImageBitmap;
+export type ParticleSource = 'circle' | (string & {}) | DrawParticle | HTMLImageElement | HTMLCanvasElement | OffscreenCanvas | ImageBitmap;
 
 /** Side of a sprite texture in pixels. */
 const SIZE = 64;

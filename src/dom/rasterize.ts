@@ -1,6 +1,7 @@
 import { toInk, type InkMask } from '../core/sample';
 import { isSvgUrl, loadSizedSvg } from './svg';
 
+/** The 2D context a `DrawParticle` draws with. */
 export type Context2D = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D;
 
 /** Longest side of a mask, in pixels. Text is drawn at this font size. */

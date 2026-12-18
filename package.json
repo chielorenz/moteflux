@@ -43,30 +43,44 @@
       "types": "./dist/presets.d.ts",
       "import": "./dist/presets.js"
     },
+    "./attributes": {
+      "types": "./dist/attributes.d.ts"
+    },
+    "./attributes/react": {
+      "types": "./dist/attributes/react.d.ts"
+    },
+    "./attributes/vue": {
+      "types": "./dist/attributes/vue.d.ts"
+    },
+    "./attributes/html-data.json": "./dist/attributes/html-data.json",
     "./package.json": "./package.json"
   },
   "types": "./dist/index.d.ts",
   "module": "./dist/index.js",
+  "web-types": "./dist/web-types.json",
   "files": [
     "dist"
   ],
   "scripts": {
-    "build": "tsdown",
+    "build": "tsdown --config-loader unrun",
     "test": "vitest run",
     "typecheck": "tsc --noEmit -p . && tsc --noEmit -p test",
     "perf": "PERF=1 vitest run test/perf.test.ts --silent=false",
-    "dev": "tsdown && vite site --open",
-    "build:site": "tsdown && vite build site",
-    "test:browser": "tsdown && node test/browser/smoke.mjs && node test/browser/playground.mjs && node test/browser/landing.mjs && node test/browser/regressions.mjs",
+    "dev": "pnpm build && vite site --open",
+    "build:site": "pnpm build && vite build site",
+    "test:browser": "pnpm build && node test/browser/smoke.mjs && node test/browser/playground.mjs && node test/browser/landing.mjs && node test/browser/regressions.mjs",
     "prepublishOnly": "pnpm typecheck && pnpm test && pnpm build"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
+    "@types/react": "^19.3.4",
     "playwright": "^1.65.2",
     "shiki": "^4.6.1",
     "tsdown": "^0.23.8",
     "typescript": "^7.0.2",
+    "unrun": "^0.3.1",
     "vite": "^8.4.1",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "vue": "^3.5.47"
   }
 }

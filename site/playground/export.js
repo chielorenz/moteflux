@@ -121,8 +121,8 @@ function showFile(path) {
 /** The files in their folders. The library's own build is one line: it is there to run, not to read. */
 function listFiles(main) {
   const folders = Map.groupBy(Object.keys(files), path => path.split('/').slice(0, -1).join('/'));
-  // What is written for you comes first.
-  const order = ['src', ''];
+  // What is written for you comes first, then the editor's settings.
+  const order = ['src', '', '.vscode'];
   const shown = order.filter(folder => folders.has(folder)).map(folder => {
     const paths = folders.get(folder).sort((a, b) => (b === main) - (a === main));
     const group = document.createElement('div');

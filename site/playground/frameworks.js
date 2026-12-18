@@ -18,8 +18,11 @@ export function configFile({ options, imports, functions }, typed = true) {
       ...(typed ? [`import type { ${types.join(', ')} } from 'moteflux';`] : []),
       ...imports.map(({ name, from }) => `import { ${name} } from '${from}';`),
     ].join('\n'),
-    ...functions.map(({ name, type, source }) => (typed ? source.replace(`const ${name} =`, `const ${name}: ${type} =`) : source)),
-    `export const config${typed ? ': MotefluxOptions' : ''} = {${options.map(option => `\n  ${option},`).join('')}${options.length ? '\n' : ''}};\n`,
+    // In JavaScript the types come from JSDoc, which editors read as well.
+    ...functions.map(({ name, type, source }) => (typed
+      ? source.replace(`const ${name} =`, `const ${name}: ${type} =`)
+      : `/** @type {import('moteflux').${type}} */\n${source}`)),
+    `${typed ? '' : "/** @type {import('moteflux').MotefluxOptions} */\n"}export const config${typed ? ': MotefluxOptions' : ''} = {${options.map(option => `\n  ${option},`).join('')}${options.length ? '\n' : ''}};\n`,
   ];
   return { path: `moteflux.config.${typed ? 'ts' : 'js'}`, text: blocks.filter(Boolean).join('\n\n') };
 }

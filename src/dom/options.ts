@@ -6,10 +6,12 @@ import type { ParticleSource } from './sprite';
 const POINTER_MODES = ['off', 'move', 'hover'] as const;
 const NAVIGATIONS = ['scrub', 'snap', 'manual'] as const;
 
+/** When the pointer pushes the particles away: never, while it moves, or while it is over them. */
 export type PointerMode = (typeof POINTER_MODES)[number];
 /** What changes the state: the scroll (following it, or snapping near states) or only goTo/seek. */
 export type Navigation = (typeof NAVIGATIONS)[number];
 
+/** The options of a group. Every one has a default, in `defaults`. */
 export interface MorphOptions {
   // Particles
   /** Particles per group, when `spacing` is 0: smaller targets of the group are then denser. */
@@ -41,7 +43,7 @@ export interface MorphOptions {
    * Layout of the points inside each target: a function placing them (see `moteflux/patterns`), or
    * the name of a pattern registered with `moteflux({ patterns })`. `data-morph-pattern` sets it per element.
    */
-  pattern: PatternFunction | string;
+  pattern: PatternFunction | 'grid' | (string & {});
 
   // Motion
   /** goTo duration in ms, however many states it skips. */
@@ -58,6 +60,10 @@ export interface MorphOptions {
   bounce: number;
 
   // Navigation
+  /**
+   * What changes the state: `'scrub'` follows the scroll, `'snap'` follows it and completes a
+   * state when near, `'manual'` leaves it to `goTo()` and `seek()`.
+   */
   navigation: Navigation;
   /** Distance from a state that snaps to it, with `navigation: 'snap'`. */
   snapRadius: number;
@@ -83,15 +89,21 @@ export interface MorphOptions {
   idle: number;
 
   // Pointer
+  /**
+   * When the mouse or a finger pushes the particles away: `'off'`, `'move'` (while it moves) or
+   * `'hover'` (while it is over them).
+   */
   pointer: PointerMode;
-  /** CSS pixels. */
+  /** How far from the pointer the particles feel it, in CSS pixels. */
   pointerRadius: number;
+  /** How hard the pointer pushes them. */
   pointerForce: number;
 }
 
 /** Options a preset can set: every one but those of navigation, which belong to the page. */
 export type Preset = Partial<Omit<MorphOptions, 'navigation' | 'snapRadius' | 'anchor' | 'hold' | 'keepInView'>>;
 
+/** The value of every option when nothing sets it. */
 export const defaults: MorphOptions = {
   count: 1024,
   spacing: 0,
@@ -123,7 +135,7 @@ export const defaults: MorphOptions = {
 };
 
 /** Options that only accept some strings. */
-const choices: Partial<Record<string, readonly string[]>> = { navigation: NAVIGATIONS, pointer: POINTER_MODES };
+export const choices: Partial<Record<string, readonly string[]>> = { navigation: NAVIGATIONS, pointer: POINTER_MODES };
 
 /** Values that attributes (and string options) can name: what an instance was given to `moteflux()`. */
 export interface Registries {

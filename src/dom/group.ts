@@ -19,6 +19,7 @@ import {
 import { holdsStill, pinOf, type Pin } from './pin';
 import { renderSprite, type ParticleSource } from './sprite';
 
+/** An element of a group: any HTML or SVG element with `data-morph-group`. */
 export type MorphElement = HTMLElement | SVGElement;
 
 interface Member {

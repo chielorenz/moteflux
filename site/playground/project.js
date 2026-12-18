@@ -7,7 +7,10 @@ import { FRAMEWORKS, documentOf } from './frameworks.js';
  * published, put its version here (e.g. `^1.0.0`) and the build is no longer read.
  */
 const PUBLISHED = null;
-const build = import.meta.glob(['../../dist/*.js', '../../dist/*.d.ts'], { query: '?raw', import: 'default' });
+const build = import.meta.glob(
+  ['../../dist/*.js', '../../dist/*.d.ts', '../../dist/*.json', '../../dist/attributes/*'],
+  { query: '?raw', import: 'default' },
+);
 
 /** Without a build there is no library to put in, so a project would not run. */
 export const canRun = Boolean(PUBLISHED) || Object.keys(build).length > 0;
@@ -16,9 +19,9 @@ const json = value => `${JSON.stringify(value, null, 2)}\n`;
 
 async function library() {
   if (PUBLISHED) return {};
-  const { name, version, license, type, exports } = manifest;
-  const files = await Promise.all(Object.entries(build).map(async ([path, load]) => [`moteflux/dist/${path.split('/').pop()}`, await load()]));
-  return { 'moteflux/package.json': json({ name, version, license, type, exports }), ...Object.fromEntries(files) };
+  const { name, version, license, type, exports, 'web-types': webTypes } = manifest;
+  const files = await Promise.all(Object.entries(build).map(async ([path, load]) => [`moteflux/${path.slice('../../'.length)}`, await load()]));
+  return { 'moteflux/package.json': json({ name, version, license, type, exports, 'web-types': webTypes }), ...Object.fromEntries(files) };
 }
 
 // ---- What each framework needs around its component
@@ -28,16 +31,23 @@ import ${plugin} from '${from}';
 
 export default defineConfig({ plugins: [${plugin.replace(/[{} ]/g, '')}()] });
 `;
-const tsconfig = (extra = {}) => json({
+/** `types` names the attributes of `framework`'s elements, for editors to suggest `data-morph-*`. */
+const tsconfig = (types = [], extra = {}) => json({
   compilerOptions: {
     target: 'ES2022', module: 'ESNext', moduleResolution: 'bundler', lib: ['ES2022', 'DOM', 'DOM.Iterable'],
-    types: ['vite/client'], strict: true, skipLibCheck: true, noEmit: true, ...extra,
+    types: ['vite/client', ...types], strict: true, skipLibCheck: true, noEmit: true, ...extra,
   },
   include: ['src'],
 });
 
+/**
+ * Where VS Code, and its Svelte extension, find the attributes. Svelte's tools leave `data-*`
+ * unchecked, so types cannot do it there.
+ */
+const editorData = { '.vscode/settings.json': json({ 'html.customData': ['./node_modules/moteflux/dist/attributes/html-data.json'] }) };
+
 const AROUND = {
-  html: { files: {}, dependencies: {}, devDependencies: {} },
+  html: { files: editorData, dependencies: {}, devDependencies: {} },
   react: {
     entry: 'src/main.tsx',
     files: {
@@ -48,7 +58,7 @@ import App from './App';
 createRoot(document.querySelector('#app')!).render(<StrictMode><App /></StrictMode>);
 `,
       'vite.config.ts': config('react', '@vitejs/plugin-react'),
-      'tsconfig.json': tsconfig({ jsx: 'react-jsx' }),
+      'tsconfig.json': tsconfig(['moteflux/attributes/react'], { jsx: 'react-jsx' }),
     },
     dependencies: { react: '^19.3.0', 'react-dom': '^19.3.0' },
     devDependencies: { '@types/react': '^19.3.0', '@types/react-dom': '^19.3.0', '@vitejs/plugin-react': '^5.2.0' },
@@ -58,7 +68,7 @@ createRoot(document.querySelector('#app')!).render(<StrictMode><App /></StrictMo
     files: {
       'src/main.ts': "import { createApp } from 'vue';\nimport App from './App.vue';\n\ncreateApp(App).mount('#app');\n",
       'vite.config.ts': config('vue', '@vitejs/plugin-vue'),
-      'tsconfig.json': tsconfig(),
+      'tsconfig.json': tsconfig(['moteflux/attributes/vue']),
     },
     dependencies: { vue: '^3.5.0' },
     devDependencies: { '@vitejs/plugin-vue': '^6.1.0' },
@@ -69,6 +79,7 @@ createRoot(document.querySelector('#app')!).render(<StrictMode><App /></StrictMo
       'src/main.ts': "import { mount } from 'svelte';\nimport App from './App.svelte';\n\nmount(App, { target: document.querySelector('#app')! });\n",
       'vite.config.ts': config('{ svelte }', '@sveltejs/vite-plugin-svelte'),
       'tsconfig.json': tsconfig(),
+      ...editorData,
     },
     dependencies: {},
     devDependencies: { svelte: '^5.61.0', '@sveltejs/vite-plugin-svelte': '^6.2.0' },

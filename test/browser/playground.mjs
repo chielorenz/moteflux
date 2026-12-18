@@ -232,7 +232,17 @@ await page.context().route('https://stackblitz.com/**', route => {
   posted = { url: route.request().url(), data: new URLSearchParams(route.request().postData()) };
   return route.fulfill({ body: '' });
 });
-const library = ['moteflux/package.json', 'moteflux/dist/index.js', 'moteflux/dist/index.d.ts'];
+const library = [
+  'moteflux/package.json', 'moteflux/dist/index.js', 'moteflux/dist/index.d.ts',
+  'moteflux/dist/attributes/react.d.ts', 'moteflux/dist/attributes/html-data.json', 'moteflux/dist/web-types.json',
+];
+// How each project's editor learns the data-morph-* attributes: types where the framework checks them, VS Code's data elsewhere.
+const editor = {
+  react: files => files.get('tsconfig.json')?.includes('"moteflux/attributes/react"'),
+  vue: files => files.get('tsconfig.json')?.includes('"moteflux/attributes/vue"'),
+  svelte: files => files.get('.vscode/settings.json')?.includes('moteflux/dist/attributes/html-data.json'),
+  html: files => files.get('.vscode/settings.json')?.includes('moteflux/dist/attributes/html-data.json'),
+};
 const settings = await exported('config');
 await page.click('#open-export');
 for (const [framework, file, needs] of [['react', 'src/App.tsx', 'react'], ['vue', 'src/App.vue', 'vue'], ['svelte', 'src/App.svelte', 'svelte'], ['html', 'index.html', 'moteflux']]) {
@@ -262,6 +272,7 @@ for (const [framework, file, needs] of [['react', 'src/App.tsx', 'react'], ['vue
     // The components hold the very file of the Config tab.
     ...(framework === 'html' || files.get(configFile)?.replace(/\r\n/g, '\n') === settings ? [] : ['other settings']),
     ...(posted?.data.get('project[template]') === 'node' && posted.url.endsWith(encodeURIComponent(file)) ? [] : ['wrong address']),
+    ...(editor[framework](files) ? [] : ['no attributes for the editor']),
   ];
   check(`${framework} opens in StackBlitz`, problems.length === 0, problems.length ? problems : files.size);
 }

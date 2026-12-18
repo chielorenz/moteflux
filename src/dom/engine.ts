@@ -34,6 +34,7 @@ const OBSTACLE = '[data-morph-obstacle]';
 const SETTLE = 150;
 const renderingEngines = new Set<Engine>();
 
+/** Where `moteflux()` puts its canvases. */
 export interface EngineOptions {
   /** Where the canvases go. */
   container?: HTMLElement;
