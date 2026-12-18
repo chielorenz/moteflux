@@ -157,8 +157,8 @@ moteflux({ ...fireflies, navigation: 'snap' });
 
 ### Give one group its own options
 
-Options passed to `moteflux()` apply to every group. For a single one, use attributes on its
-**first** element, or its handle:
+Options passed to `moteflux()` apply to every group. For a single one, use attributes on any of
+its elements, or its handle:
 
 ```html
 <h2 data-morph-group="title" data-morph-duration="1200" data-morph-dot-size="4">Archive</h2>
@@ -168,6 +168,10 @@ Options passed to `moteflux()` apply to every group. For a single one, use attri
 const title = await morph.group('title');
 await title.configure({ duration: 1200, dotSize: 4 });
 ```
+
+An attribute applies to the whole group wherever it sits, so moving the elements around changes
+nothing. Set each one once: if two elements give different values, the first in the group wins and
+the console says so.
 
 ### Put something in the way
 
@@ -323,7 +327,7 @@ const stop = title.on('settled', index => console.log('formed', index));
 
 ### Options
 
-Set them in `moteflux()`, in a handle's `configure()`, or as attributes on the first element of a
+Set them in `moteflux()`, in a handle's `configure()`, or as attributes on any element of a
 group: `dotSize` becomes `data-morph-dot-size`. When several are set, the strongest wins:
 
 `configure()` → attributes → `data-morph-preset` → `moteflux()` → defaults
@@ -340,7 +344,7 @@ as `defaults`.
 | `particle` | `'circle'` | What a particle looks like: `'circle'`, SVG markup, an image URL, an image or canvas, or a [drawing function](#your-own-particle). |
 | `dotSize` | `3.1` | Size of a particle in px. Shapes other than the circle need 6 or more to read. |
 | `spin` | `false` | Turn each particle by a random angle. |
-| `pattern` | `grid` | How the particles are laid out inside an element: a [pattern function](#your-own-pattern), ready-made or your own. |
+| `pattern` | `grid` | How the particles are laid out inside an element: a [pattern function](#your-own-pattern), ready-made or your own. `data-morph-pattern` sets it for one element. |
 
 #### Motion
 
@@ -409,10 +413,10 @@ A bundler leaves out the ones you do not import.
 |---|---|---|
 | `data-morph-group="name"` | each element | Puts the element in a group. |
 | `data-morph-order="n"` | each element | Its place in the group, instead of the order of the page. |
-| `data-morph-pattern="name"` | any element | The pattern of that element only, by [name](#names-in-attributes). On the first, of the whole group. |
-| `data-morph-preset="name"` | the first | A motion or a look, by name. |
-| `data-morph-container="selector"` | the first | An ancestor to clip the particles to. If it scrolls, the group follows its scroll instead of the page's. |
-| `data-morph-…` | the first | Any of the [options](#options). |
+| `data-morph-pattern="name"` | any element | The pattern of that element only, by [name](#names-in-attributes). For the whole group, use the `pattern` option. |
+| `data-morph-preset="name"` | one element | A motion or a look for the group, by name. |
+| `data-morph-container="selector"` | one element | An ancestor to clip the group's particles to. If it scrolls, the group follows its scroll instead of the page's. |
+| `data-morph-…` | one element | Any of the [options](#options) but `pattern`, for the group. |
 | `data-morph-obstacle` | anything | Makes the element solid for the particles. |
 
 These are set by moteflux, for your CSS to use:

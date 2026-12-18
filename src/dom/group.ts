@@ -225,8 +225,10 @@ export class Group {
     this.name = name;
     this.options = options;
     this.dotSize = options.dotSize;
-    const selector = elements[0].getAttribute('data-morph-container');
-    this.container = selector ? elements[0].closest(selector) ?? document.querySelector(selector) : null;
+    // Any member can name it; the first that does, in the group's order, is the one asked.
+    const holder = elements.find(element => element.hasAttribute('data-morph-container'));
+    const selector = holder?.getAttribute('data-morph-container');
+    this.container = holder && selector ? holder.closest(selector) ?? document.querySelector(selector) : null;
     this.members = elements.map(createMember);
   }
 

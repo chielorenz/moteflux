@@ -568,6 +568,26 @@ for (const [name, style, text] of [
 }
 
 {
+  // A group's options can sit on any of its elements: moving the elements around changes nothing.
+  const page = await open(`<h1 data-morph-group="a">One</h1><h1 data-morph-group="a" data-morph-solid="false">Two</h1>`);
+  const second = await shown(page);
+  await page.evaluate(() => document.querySelectorAll('h1')[1].removeAttribute('data-morph-solid'));
+  await page.waitForTimeout(800);
+  const removed = await shown(page);
+  check('an option on the second element applies to the group, and so does its change', second.length === 0 && removed.join() === 'H1',
+    { second, removed });
+  await page.evaluate(() => {
+    const [one, two] = document.querySelectorAll('h1');
+    one.setAttribute('data-morph-dot-size', '4');
+    two.setAttribute('data-morph-dot-size', '8');
+  });
+  await page.waitForTimeout(800);
+  check('two elements that disagree make a warning naming both', page.warnings.some(text =>
+    text.includes('Group "a" has data-morph-dot-size="4" on its element 1 and "8" on its element 2')) && !page.errors.length,
+  { warnings: page.warnings, errors: page.errors });
+}
+
+{
   const page = await browser.newPage({ viewport: { width: 900, height: 700 } });
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));

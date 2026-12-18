@@ -1,5 +1,5 @@
-import { describe, expect, it, vi } from 'vitest';
-import { defaults, readDataOptions, sanitizeOptions, type Registries } from '../src/dom/options';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { defaults, readDataOptions, readGroupAttributes, sanitizeOptions, type Registries } from '../src/dom/options';
 import * as motions from '../src/motions';
 import * as particles from '../src/particles';
 import * as patterns from '../src/patterns';
@@ -13,11 +13,10 @@ describe('readDataOptions', () => {
       .toEqual({ dotSize: 5, spin: true, keepInView: false, navigation: 'snap', particle: 'star', easing: 'linear' });
   });
 
-  it('reads an attribute for each default', () => {
-    // An attribute names the pattern: moteflux resolves it against what was registered.
-    const named = { ...defaults, pattern: 'grid' };
-    const dataset = Object.fromEntries(Object.entries(named).map(([key, value]) => [`morph${key[0].toUpperCase()}${key.slice(1)}`, String(value)]));
-    expect(read(dataset)).toEqual(named);
+  it('reads an attribute for each default but the pattern, which is the element\'s own', () => {
+    const { pattern, ...group } = defaults;
+    const dataset = Object.fromEntries(Object.entries(group).map(([key, value]) => [`morph${key[0].toUpperCase()}${key.slice(1)}`, String(value)]));
+    expect(read({ ...dataset, morphPattern: 'grid' })).toEqual(group);
   });
 
   it('reads an endless trail, but no other endless option', () => {
@@ -31,9 +30,41 @@ describe('readDataOptions', () => {
     expect(read({ morphCount: 'many', morphFade: '', morphSolid: 'yes', morphPointer: 'on', morphParticle: '' })).toEqual({});
   });
 
-  it('keeps names, which moteflux resolves, and leaves data-morph-preset to it', () => {
-    expect(read({ morphPattern: 'zigzag', morphParticle: 'ring' })).toEqual({ pattern: 'zigzag', particle: 'ring' });
+  it('keeps names, which moteflux resolves, and leaves data-morph-preset and the element\'s own pattern', () => {
+    expect(read({ morphPattern: 'zigzag', morphParticle: 'ring' })).toEqual({ particle: 'ring' });
     expect(read({ morphPreset: 'bouncy' })).toEqual({});
+  });
+});
+
+describe('readGroupAttributes', () => {
+  /** An element with these `data-morph-*` attributes, by their dataset names. */
+  const element = (dataset: Record<string, string>) => ({
+    dataset,
+    getAttribute: (name: string) => dataset[name.slice(5).replace(/-([a-z])/g, (_, letter: string) => letter.toUpperCase())] ?? null,
+  }) as unknown as HTMLElement;
+  const warnings = () => vi.mocked(console.warn).mock.calls.map(call => String(call[0]));
+  beforeEach(() => vi.spyOn(console, 'warn').mockImplementation(() => {}));
+  afterEach(() => vi.restoreAllMocks());
+
+  it('takes each attribute from whichever element holds it', () => {
+    const group = [element({}), element({ morphDotSize: '6' }), element({ morphPreset: 'bouncy', morphSolid: 'false' })];
+    expect(readGroupAttributes('spread', group)).toEqual({ preset: 'bouncy', options: { dotSize: 6, solid: false } });
+    expect(readGroupAttributes('spread', [...group].reverse())).toEqual(readGroupAttributes('spread', group));
+    expect(warnings()).toEqual([]);
+  });
+
+  it('accepts the same value twice, and warns when two elements disagree', () => {
+    const group = [element({ morphDotSize: '6', morphPreset: 'jelly' }), element({ morphDotSize: '6.0' }), element({ morphDotSize: '9', morphPreset: 'rigid' })];
+    expect(readGroupAttributes('clash', group)).toEqual({ preset: 'jelly', options: { dotSize: 6 } });
+    expect(warnings()).toEqual([
+      '[moteflux] Group "clash" has data-morph-preset="jelly" on its element 1 and "rigid" on its element 3: using "jelly". Set it on one element.',
+      '[moteflux] Group "clash" has data-morph-dot-size="6" on its element 1 and "9" on its element 3: using "6". Set it on one element.',
+    ]);
+  });
+
+  it('warns about two containers', () => {
+    readGroupAttributes('boxes', [element({ morphContainer: '.a' }), element({ morphContainer: '.b' })]);
+    expect(warnings()).toEqual(['[moteflux] Group "boxes" has data-morph-container=".a" on its element 1 and ".b" on its element 2: using ".a". Set it on one element.']);
   });
 });
 

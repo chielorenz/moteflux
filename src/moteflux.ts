@@ -2,7 +2,7 @@ import { Engine, type EngineOptions } from './dom/engine';
 import type { Group, MorphElement } from './dom/group';
 import type { PatternFunction } from './core/patterns';
 import {
-  BASE_REGISTRIES, defaults, patternNamed, readDataOptions, registered, sanitizeOptions, warnOnce,
+  ATTRIBUTE_OPTIONS, BASE_REGISTRIES, defaults, patternNamed, readGroupAttributes, registered, sanitizeOptions, warnOnce,
   type MorphOptions, type Preset, type Registries,
 } from './dom/options';
 import type { ParticleSource } from './dom/sprite';
@@ -16,9 +16,9 @@ export interface MotefluxOptions extends Partial<MorphOptions>, EngineOptions {
   /** Particles that attributes and options can name, e.g. `data-morph-particle="ring"`. See `moteflux/particles`. */
   particles?: Readonly<Record<string, ParticleSource>>;
   /**
-   * Presets that `data-morph-preset` can name, on the first element of a group: a motion from
+   * Presets that `data-morph-preset` can name, on any element of a group: a motion from
    * `moteflux/motions`, a look from `moteflux/presets`, or your own. Single `data-morph-*` options
-   * on the same element still win over it.
+   * on the group still win over it.
    */
   presets?: Readonly<Record<string, Preset>>;
   /** Where to look for `[data-morph-group]` (default: document). */
@@ -115,8 +115,8 @@ const holds = (nodes: readonly Node[], selector: string) =>
   nodes.some(node => node instanceof Element && (node.matches(selector) || node.querySelector(selector) !== null));
 
 const kebab = (key: string) => key.replace(/[A-Z]/g, letter => `-${letter.toLowerCase()}`);
-/** Attributes holding a group's options, on its first element. */
-const OPTION_ATTRIBUTES = new Set([...Object.keys(defaults), 'preset'].map(key => `data-morph-${kebab(key)}`));
+/** Attributes holding a group's options, on any of its elements. */
+const OPTION_ATTRIBUTES = new Set([...ATTRIBUTE_OPTIONS, 'preset'].map(key => `data-morph-${kebab(key)}`));
 
 /**
  * Morphs every `[data-morph-group]` set of elements into one particle system.
@@ -133,9 +133,8 @@ export function moteflux({
   // data-morph-pattern on any member names a registered pattern.
   engine.resolvePattern = name => patternNamed(name, registries);
 
-  /** The preset named by `data-morph-preset` on a group's first element. */
-  const presetOf = (element: MorphElement): Preset => {
-    const name = element.dataset.morphPreset;
+  /** The preset a group names with `data-morph-preset`. */
+  const presetNamed = (name: string | undefined): Preset => {
     if (!name) return {};
     const found = registered(presets, name);
     if (!found) {
@@ -148,8 +147,8 @@ export function moteflux({
   let scanning: Promise<void> = Promise.resolve();
 
   const optionsFor = (entry: Entry): MorphOptions => {
-    const first = entry.elements[0];
-    return sanitizeOptions({ ...defaults, ...overrides, ...presetOf(first), ...readDataOptions(first), ...entry.options }, registries);
+    const { preset, options } = readGroupAttributes(entry.handle.name, entry.elements);
+    return sanitizeOptions({ ...defaults, ...overrides, ...presetNamed(preset), ...options, ...entry.options }, registries);
   };
 
   // A group whose box targets changed their drawing is built again.
@@ -295,13 +294,12 @@ export function moteflux({
         const member = target?.closest('[data-morph-group]');
         if (!member) continue;
         for (const entry of entries.values()) {
-          const position = entry.elements.indexOf(member as MorphElement);
-          if (position === -1) continue;
+          if (!entry.elements.includes(member as MorphElement)) continue;
           if (attribute === 'data-morph-pattern') {
             resampled.add(entry);
-            if (position === 0) reconfigured.add(entry);
           } else if (attribute && OPTION_ATTRIBUTES.has(attribute)) {
-            if (position === 0 && record.target === member) reconfigured.add(entry);
+            // Options are the member's own attributes, not those of something inside it.
+            if (record.target === member) reconfigured.add(entry);
           } else {
             // Text, shape or container edits rebuild the group.
             edited.add(entry);

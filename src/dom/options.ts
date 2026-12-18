@@ -134,15 +134,21 @@ export interface Registries {
 /** Always available by name: the default pattern. */
 export const BASE_REGISTRIES: Registries = { patterns: { grid }, particles: {} };
 
-/** Reads `data-morph-*` options from an element. */
+const camel = (key: string) => `morph${key[0].toUpperCase()}${key.slice(1)}`;
+const kebab = (key: string) => key.replace(/[A-Z]/g, letter => `-${letter.toLowerCase()}`);
+
+/** Options a group takes from its members' attributes: all but `pattern`, which each element sets for itself. */
+export const ATTRIBUTE_OPTIONS = Object.keys(defaults).filter(key => key !== 'pattern') as (keyof MorphOptions)[];
+
+/** Reads `data-morph-*` options from an element. `data-morph-pattern` is its own, and not read here. */
 export function readDataOptions(element: HTMLElement | SVGElement): Partial<MorphOptions> {
   const data = element.dataset;
-  const attribute = (key: string) => data[`morph${key[0].toUpperCase()}${key.slice(1)}`];
   const options: Partial<MorphOptions> = {};
   const record = options as Record<string, unknown>;
   // The type of each default says how to parse its attribute; invalid values are ignored.
-  for (const [key, fallback] of Object.entries(defaults)) {
-    const value = attribute(key);
+  for (const key of ATTRIBUTE_OPTIONS) {
+    const fallback = defaults[key];
+    const value = data[camel(key)];
     if (!value) continue;
     if (typeof fallback === 'number') {
       if (Number.isFinite(Number(value)) || (key === 'trail' && value === 'Infinity')) record[key] = Number(value);
@@ -153,6 +159,44 @@ export function readDataOptions(element: HTMLElement | SVGElement): Partial<Morp
     }
   }
   return options;
+}
+
+/**
+ * What a group's members say about the whole group: a preset by name, a container and single
+ * options. Any member can hold an attribute, so reordering the page changes nothing. When two
+ * members give different values, the first in the group wins and a warning names both.
+ */
+export function readGroupAttributes(name: string, elements: readonly (HTMLElement | SVGElement)[]) {
+  const options: Partial<MorphOptions> = {};
+  const record = options as Record<string, unknown>;
+  const from: Record<string, number> = {};
+  /** Attributes that are text as written: names and selectors. */
+  const words: Record<string, string> = {};
+  const disagree = (attribute: string, first: number, other: number) => {
+    const value = (index: number) => elements[index].getAttribute(attribute);
+    warnOnce(`Group "${name}" has ${attribute}="${value(first)}" on its element ${first + 1} and "${value(other)}" on its element ${other + 1}: using "${value(first)}". Set it on one element.`);
+  };
+  for (const [index, element] of elements.entries()) {
+    for (const key of ['preset', 'container']) {
+      const value = element.dataset[camel(key)];
+      if (!value) continue;
+      if (!(key in words)) {
+        words[key] = value;
+        from[key] = index;
+      } else if (value !== words[key]) {
+        disagree(`data-morph-${key}`, from[key], index);
+      }
+    }
+    for (const [key, value] of Object.entries(readDataOptions(element))) {
+      if (!(key in record)) {
+        record[key] = value;
+        from[key] = index;
+      } else if (!Object.is(record[key], value)) {
+        disagree(`data-morph-${kebab(key)}`, from[key], index);
+      }
+    }
+  }
+  return { preset: words.preset as string | undefined, options };
 }
 
 /** Allowed range of numeric options; the others only need to be finite and not negative. */
