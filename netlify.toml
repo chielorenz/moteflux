@@ -1,0 +1,7 @@
+# The site: the landing page and the playground, built from the library in this repo.
+[build]
+  command = "pnpm run build:site"
+  publish = "site/dist"
+
+[build.environment]
+  NODE_VERSION = "24"

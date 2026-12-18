@@ -21,6 +21,7 @@
   "bugs": "https://github.com/chielorenz/moteflux/issues",
   "license": "MIT",
   "type": "module",
+  "packageManager": "pnpm@12.16.1",
   "sideEffects": false,
   "exports": {
     ".": {
