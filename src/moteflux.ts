@@ -17,9 +17,9 @@ export interface MotefluxOptions extends Partial<MorphOptions>, EngineOptions {
   /** Particles that attributes and options can name, e.g. `data-morph-particle="ring"`. See `moteflux/particles`. */
   particles?: Readonly<Record<string, ParticleSource>>;
   /**
-   * Presets that `data-morph-preset` can name, on any element of a group: a motion from
-   * `moteflux/motions`, a look from `moteflux/presets`, or your own. Single `data-morph-*` options
-   * on the group still win over it.
+   * Presets that `data-morph-preset` can name, on any element of a group: motions and looks from
+   * `moteflux/presets`, or your own. It takes several, e.g. `"bubbles float"`; single `data-morph-*`
+   * options on the group still win over them.
    */
   presets?: Readonly<Record<string, Preset>>;
   /** Where to look for `[data-morph-group]` (default: document). */
@@ -149,22 +149,21 @@ export function moteflux({
   // data-morph-pattern on any member names a registered pattern.
   engine.resolvePattern = name => patternNamed(name, registries);
 
-  /** The preset a group names with `data-morph-preset`. */
-  const presetNamed = (name: string | undefined): Preset => {
-    if (!name) return {};
+  /** The presets a group names with `data-morph-preset`, e.g. a look and a motion: later ones win. */
+  const presetsNamed = (names: string | undefined): Preset => Object.assign({}, ...(names ?? '').split(/\s+/).filter(Boolean).map(name => {
     const found = registered(presets, name);
     if (!found) {
-      warnOnce(`No preset named "${name}". Register it with moteflux({ presets }), e.g. import * as motions from 'moteflux/motions'.`);
+      warnOnce(`No preset named "${name}". Register it with moteflux({ presets }), e.g. import * as presets from 'moteflux/presets'.`);
     }
     return found ?? {};
-  };
+  }));
   const entries = new Map<string, Entry>();
   let destroyed = false;
   let scanning: Promise<void> = Promise.resolve();
 
   const optionsFor = (entry: Entry): MorphOptions => {
     const { preset, options } = readGroupAttributes(entry.handle.name, entry.elements);
-    return sanitizeOptions({ ...defaults, ...overrides, ...presetNamed(preset), ...options, ...entry.options }, registries);
+    return sanitizeOptions({ ...defaults, ...overrides, ...presetsNamed(preset), ...options, ...entry.options }, registries);
   };
 
   // A group whose box targets changed their drawing is built again.

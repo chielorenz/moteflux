@@ -136,23 +136,25 @@ document.querySelector('#toggle').onclick = () => icon.goTo(icon.index === 0 ? 1
 
 ### Choose a look
 
-Four modules hold ready-made values. Spread them, mix them, override any option:
+A preset is a piece of config, ready to spread into yours: a look (the particles, their trail,
+how they rest and meet the pointer) or a motion (how they travel). Take one of each, or either
+alone, and override any option after them:
 
 ```js
 import { moteflux } from 'moteflux';
-import { bouncy } from 'moteflux/motions';
+import { fireflies, wander } from 'moteflux/presets';
+
+moteflux({ ...fireflies, ...wander, navigation: 'snap' });
+```
+
+A particle or a pattern is a single value: give it to its option.
+
+```js
+import { bouncy } from 'moteflux/presets';
 import { ring } from 'moteflux/particles';
 import { spiral } from 'moteflux/patterns';
 
 moteflux({ ...bouncy, particle: ring, dotSize: 8, pattern: spiral });
-```
-
-Or take a whole look from [`moteflux/presets`](#ready-made-values):
-
-```js
-import { fireflies } from 'moteflux/presets';
-
-moteflux({ ...fireflies, navigation: 'snap' });
 ```
 
 ### Give one group its own options
@@ -398,14 +400,20 @@ For an exact `'linear'` or `'steps()'`, also set `spring`, `stagger` and `drift`
 
 ### Ready-made values
 
-A bundler leaves out the ones you do not import.
+Two kinds. A value answers one option: `ring` is a `particle`, `spiral` a `pattern`. A preset
+answers several at once: it is a piece of config to spread, a motion or a look, and sets every
+option of its kind, so one replaces another of its kind whole. A bundler leaves out what you do not
+import.
 
 | Module | Exports | |
 |---|---|---|
-| `moteflux/motions` | `standard`, `bouncy`, `rigid`, `float`, `jelly`, `wander` | Every [motion](#motion) option, and `idle`. `standard` is the defaults. |
-| `moteflux/particles` | `circle`, `square`, `triangle`, `hexagon`, `ring`, `cross` | A value for `particle`. |
-| `moteflux/patterns` | `grid`, `hex`, `spiral`, `rings`, `halton`, `jitter` | A value for `pattern`. |
-| `moteflux/presets` | `bubbles`, `blueprint`, `fireflies`, `swarm` | Whole looks: every option except those of [navigation](#navigation). |
+| `moteflux/particles` | `circle`, `square`, `triangle`, `hexagon`, `ring`, `cross` | Values for `particle`. |
+| `moteflux/patterns` | `grid`, `hex`, `spiral`, `rings`, `halton`, `jitter` | Values for `pattern`. |
+| `moteflux/presets` | `standard`, `bouncy`, `rigid`, `float`, `jelly`, `wander`, `linear`, `scatter` | Motions: every [motion](#motion) option, and `idle`. `standard` is the defaults. |
+| `moteflux/presets` | `bubbles`, `blueprint`, `fireflies`, `swarm` | Looks: every option of [particles](#particles), [trail](#trail), [rest](#at-rest) and [pointer](#pointer). |
+
+Each look was made with a motion: `bubbles` with `float`, `blueprint` with `linear`, `fireflies`
+with `wander`, `swarm` with `scatter`.
 
 ### Attributes
 
@@ -414,7 +422,7 @@ A bundler leaves out the ones you do not import.
 | `data-morph-group="name"` | each element | Puts the element in a group. |
 | `data-morph-order="n"` | each element | Its place in the group, instead of the order of the page. |
 | `data-morph-pattern="name"` | any element | The pattern of that element only, by [name](#names-in-attributes). For the whole group, use the `pattern` option. |
-| `data-morph-preset="name"` | one element | A motion or a look for the group, by name. |
+| `data-morph-preset="names"` | one element | Presets for the group, by name: a look, a motion, or both, as `"bubbles float"`. |
 | `data-morph-container="selector"` | one element | An ancestor to clip the group's particles to. If it scrolls, the group follows its scroll instead of the page's. |
 | `data-morph-…` | one element | Any of the [options](#options) but `pattern`, for the group. |
 | `data-morph-obstacle` | anything | Makes the element solid for the particles. |
@@ -441,15 +449,15 @@ the ones you want to name. `import * as` takes a whole module:
 
 ```js
 import { moteflux } from 'moteflux';
-import * as motions from 'moteflux/motions';
 import * as particles from 'moteflux/particles';
 import * as patterns from 'moteflux/patterns';
+import * as presets from 'moteflux/presets';
 
-moteflux({ patterns, particles, presets: motions });
+moteflux({ patterns, particles, presets });
 ```
 
 ```html
-<h2 data-morph-group="hero" data-morph-preset="bouncy" data-morph-particle="ring">Archive</h2>
+<h2 data-morph-group="hero" data-morph-preset="fireflies bouncy" data-morph-particle="ring">Archive</h2>
 <img data-morph-group="hero" data-morph-pattern="spiral" src="/logo.svg" alt="…">
 ```
 
@@ -498,8 +506,7 @@ element is then always laid out the same way.
 `moteflux` exports `Moteflux`, `MotefluxOptions`, `MorphGroupHandle`, `MorphEvent`,
 `MorphElement`, `MorphOptions`, `Navigation`, `PointerMode`, `Easing`, `EasingFunction`,
 `ParticleSource`, `DrawParticle`, `Context2D`, `PatternFunction` and `EngineOptions`.
-`Motion` comes from `moteflux/motions`, `Preset` from `moteflux/presets`, and `MorphAttributes` from
-`moteflux/attributes`.
+`Preset` comes from `moteflux/presets`, and `MorphAttributes` from `moteflux/attributes`.
 
 ### Attributes in your editor
 
@@ -556,7 +563,7 @@ playground at `/playground.html`. Both run the sources in `src/`, so a change sh
 | `src/core/` | The math, with no DOM: sampling points, matching them, the springs, the timeline. |
 | `src/dom/` | What touches the page: reading elements, measuring, the WebGL renderer, the options. |
 | `src/moteflux.ts` | `moteflux()` and the group handles. |
-| `src/*.ts` | The ready-made motions, particles, patterns and presets. |
+| `src/*.ts` | The ready-made particles, patterns and presets. |
 | `src/attributes.ts`, `src/attributes/` | The `data-morph-*` attributes for editors: one per option, described like it. Add one there when you add an option. |
 | `tools/` | What the build writes besides the code: the attributes for HTML editors. |
 | `site/` | The landing page and the playground. |

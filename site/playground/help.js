@@ -10,6 +10,7 @@ const TEXTS = {
   spacing: 'The distance between two particles. The smaller it is, the more particles there are.',
   dotSize: 'The size of each particle. Close to their distance from each other, they fill the shape.',
   spin: 'Turns each particle by a random angle, so shaped ones do not all point the same way.',
+  'motion-preset': 'A ready-made motion from moteflux/presets: it sets every option of this section at once. Spread it into your settings, as …wander.',
   duration: 'How long a morph takes when your code starts it, or when the scroll snaps.',
   easing: 'How the speed changes along the way: a steady pace, a soft landing, a bounce…',
   stagger: 'How spread out the departures are. At 0 all the particles leave together; higher, they leave one after the other, like a swarm.',

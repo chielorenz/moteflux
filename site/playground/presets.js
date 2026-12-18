@@ -1,17 +1,17 @@
-// The preset menu: the motions and looks of the library, and the user's own.
-import * as motions from '../../src/motions.ts';
-import * as looks from '../../src/presets.ts';
+// The preset menus: the looks of the library and the user's own up top, the motions in their section.
+import * as presets from '../../src/presets.ts';
 import { $ } from '../shared/dom.js';
 import { apply, fill, options, snapshot, upgrade } from './settings.js';
 import { label } from './shapes.js';
 import { STORAGE_KEY, load, store } from './storage.js';
 
 const menu = $('#preset');
-/** Ready-made settings by menu value: motions change motion only, looks change everything but navigation. */
-const builtIns = new Map([
-  ...Object.entries(motions).map(([name, value]) => [`motion:${name}`, value]),
-  ...Object.entries(looks).map(([name, value]) => [`look:${name}`, value]),
-]);
+const motionMenu = $('#motion-preset');
+/** A preset is a motion or a look: a motion sets no particle. */
+const isMotion = values => !('particle' in values);
+const named = kind => new Map(Object.entries(presets).filter(([, values]) => isMotion(values) === (kind === 'motion')));
+const looks = named('look');
+const motions = named('motion');
 
 const OWN_KEY = `${STORAGE_KEY}:configs`;
 /** The user's presets also keep the targets, but not the debug toggles. */
@@ -20,25 +20,29 @@ const saveOwn = () => store(OWN_KEY, Object.fromEntries(own));
 /** Name of the user's preset on screen, until something is edited. */
 let chosen = '';
 
+const custom = () => Object.assign(new Option('Custom', ''), { disabled: true });
+
 function list() {
   const group = (title, names, prefix, text = label) => {
     const element = Object.assign(document.createElement('optgroup'), { label: title });
     element.append(...names.map(name => new Option(text(name), `${prefix}:${name}`)));
     return element;
   };
-  const custom = new Option('Custom', '');
-  custom.disabled = true;
-  menu.replaceChildren(custom, group('Motions', Object.keys(motions), 'motion'), group('Looks', Object.keys(looks), 'look'));
+  menu.replaceChildren(custom(), group('Looks', [...looks.keys()], 'look'));
   if (own.size) menu.append(group('Yours', [...own.keys()].sort(), 'mine', name => name));
+  motionMenu.replaceChildren(custom(), ...[...motions.keys()].map(name => new Option(label(name), name)));
   showPreset();
 }
 
-/** Selects the preset the settings match, if any. */
+/** The first preset whose every value the settings have. */
+const matching = (list, current) => [...list].find(([, values]) => Object.entries(values).every(([key, value]) => current[key] === value))?.[0];
+
+/** Selects the look and the motion the settings match, if any. */
 export function showPreset() {
   const current = options();
-  // A look sets everything, so it is the closer match; a motion matches on motion alone.
-  const match = [...builtIns].reverse().find(([, values]) => Object.entries(values).every(([key, value]) => current[key] === value));
-  menu.value = chosen ? `mine:${chosen}` : match?.[0] ?? '';
+  const look = matching(looks, current);
+  menu.value = chosen ? `mine:${chosen}` : look ? `look:${look}` : '';
+  motionMenu.value = matching(motions, current) ?? '';
   $('#delete-config').disabled = !chosen;
 }
 
@@ -59,10 +63,18 @@ export function listenPresets(onChoose) {
     const mine = kind === 'mine';
     chosen = mine ? name : '';
     if (mine) fill(own.get(name));
-    else apply(builtIns.get(menu.value));
+    else apply(looks.get(name));
+    showPreset();
     onChoose(mine);
   });
-  menu.addEventListener('input', event => event.stopPropagation());
+  motionMenu.addEventListener('change', event => {
+    event.stopPropagation();
+    chosen = '';
+    apply(motions.get(motionMenu.value));
+    showPreset();
+    onChoose(false);
+  });
+  for (const element of [menu, motionMenu]) element.addEventListener('input', event => event.stopPropagation());
   $('#save-config').addEventListener('click', () => {
     const name = prompt('Name this preset', chosen)?.trim();
     if (!name || (own.has(name) && name !== chosen && !confirm(`Replace “${name}”?`))) return;

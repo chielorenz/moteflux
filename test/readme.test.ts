@@ -2,14 +2,13 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { defaults } from '../src/dom/options';
 import * as index from '../src/index';
-import * as motions from '../src/motions';
 import * as particles from '../src/particles';
 import * as patterns from '../src/patterns';
 import * as presets from '../src/presets';
 
 const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8');
 const modules: Record<string, object> = {
-  moteflux: index, 'moteflux/motions': motions, 'moteflux/particles': particles, 'moteflux/patterns': patterns, 'moteflux/presets': presets,
+  moteflux: index, 'moteflux/particles': particles, 'moteflux/patterns': patterns, 'moteflux/presets': presets,
 };
 
 /** What GitHub makes of a heading. */
@@ -26,9 +25,10 @@ describe('README', () => {
   });
 
   it('lists every ready-made value', () => {
-    for (const name of ['motions', 'particles', 'patterns', 'presets']) {
-      const row = readme.match(new RegExp(`^\\| \`moteflux/${name}\` \\| (.*?) \\|`, 'm'))![1];
-      expect(row.split(', ').sort()).toEqual(Object.keys(modules[`moteflux/${name}`]).map(value => `\`${value}\``).sort());
+    for (const name of ['particles', 'patterns', 'presets']) {
+      // A module may take several rows, as presets do: one for motions, one for looks.
+      const rows = [...readme.matchAll(new RegExp(`^\\| \`moteflux/${name}\` \\| (.*?) \\|`, 'gm'))].flatMap(([, row]) => row.split(', '));
+      expect(rows.sort()).toEqual(Object.keys(modules[`moteflux/${name}`]).map(value => `\`${value}\``).sort());
     }
   });
 

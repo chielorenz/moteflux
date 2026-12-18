@@ -27,10 +27,6 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
-    "./motions": {
-      "types": "./dist/motions.d.ts",
-      "import": "./dist/motions.js"
-    },
     "./particles": {
       "types": "./dist/particles.d.ts",
       "import": "./dist/particles.js"

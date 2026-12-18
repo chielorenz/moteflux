@@ -7,7 +7,7 @@ const json = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`;
 
 export default defineConfig({
   entry: {
-    index: 'src/index.ts', motions: 'src/motions.ts', particles: 'src/particles.ts',
+    index: 'src/index.ts', particles: 'src/particles.ts',
     patterns: 'src/patterns.ts', presets: 'src/presets.ts',
     // Types only: the attributes, for editors.
     attributes: 'src/attributes.ts',

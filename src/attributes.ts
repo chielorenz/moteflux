@@ -113,8 +113,8 @@ export interface MorphAttributes extends MorphOptionAttributes {
    */
   'data-morph-pattern'?: 'grid' | (string & {});
   /**
-   * A preset for the group, by a name registered with `moteflux({ presets })`: a motion or a look.
-   * Single options win over it.
+   * Presets for the group, by names registered with `moteflux({ presets })`: a look, a motion, or
+   * both, e.g. `"bubbles float"`. Later names win, and single options win over them all.
    */
   'data-morph-preset'?: string;
   /**

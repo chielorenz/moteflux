@@ -1,9 +1,8 @@
 // Taking the result away: the settings alone, or a whole project around them.
 import { defaults } from '../../src/index.ts';
-import * as motions from '../../src/motions.ts';
 import * as particleShapes from '../../src/particles.ts';
 import * as patterns from '../../src/patterns.ts';
-import * as looks from '../../src/presets.ts';
+import * as presets from '../../src/presets.ts';
 import * as custom from '../shared/custom.js';
 import customSource from '../shared/custom.js?raw';
 import { $, $$ } from '../shared/dom.js';
@@ -20,9 +19,10 @@ const nameIn = (module, value) => Object.keys(module).find(name => module[name] 
 /** A function of shared/custom.js as written there: a build would rename what is inside it. */
 const sourceOf = name => customSource.match(new RegExp(`(?<=export )const ${name} = [\\s\\S]*?\\n};`))[0];
 
-const readyMade = (module, from) => Object.entries(module).map(([name, values]) => ({ name, from, values }));
-const LOOKS = readyMade(looks, 'moteflux/presets');
-const MOTIONS = readyMade(motions, 'moteflux/motions');
+const READY_MADE = Object.entries(presets).map(([name, values]) => ({ name, from: 'moteflux/presets', values }));
+// A preset is a motion or a look: a motion sets no particle.
+const MOTIONS = READY_MADE.filter(({ values }) => !('particle' in values));
+const LOOKS = READY_MADE.filter(preset => !MOTIONS.includes(preset));
 /** What the settings can start from: nothing, a look, a motion, or a look with another motion. */
 const STARTS = [[], ...LOOKS.map(look => [look]), ...MOTIONS.map(motion => [motion]), ...LOOKS.flatMap(look => MOTIONS.map(motion => [look, motion]))];
 
@@ -54,7 +54,12 @@ function describe() {
   };
   const { presets, changed } = shortest();
   imports.push(...presets.map(({ name, from }) => ({ name, from })));
-  const options = [...presets.map(({ name }) => `...${name}`), ...changed.map(([key, value]) => `${key}: ${write(key, value)}`)];
+  // Each option under the section of the panel it is in, as the panel orders them.
+  const section = key => document.getElementById(key)?.closest('fieldset')?.querySelector('legend')?.textContent;
+  const options = [
+    ...presets.map(({ name }) => ({ text: `...${name}` })),
+    ...changed.map(([key, value]) => ({ text: `${key}: ${write(key, value)}`, section: section(key) })),
+  ];
   return { scrolls: stageLayout() !== 'still', options, imports, functions };
 }
 

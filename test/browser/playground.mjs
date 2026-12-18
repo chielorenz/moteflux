@@ -154,12 +154,11 @@ await page.waitForSelector('[data-morph-ready]');
 await page.locator('#play').click();
 await page.waitForTimeout(800);
 
-// Choosing a preset shows its name, and leaving it goes back to Custom.
-for (const name of ['motion:bouncy', 'look:blueprint']) {
-  await page.locator('#preset').selectOption(name);
-  const kept = await page.locator('#preset').inputValue();
-  check(`the menu keeps ${name}`, kept === name, kept);
-}
+// Choosing a preset shows its name, and leaving it goes back to Custom. A look leaves the motion alone.
+await page.locator('#motion-preset').selectOption('bouncy');
+await page.locator('#preset').selectOption('look:blueprint');
+const chosen = [await page.locator('#preset').inputValue(), await page.locator('#motion-preset').inputValue()];
+check('a look and a motion are chosen apart, and both stay', chosen.join() === 'look:blueprint,bouncy', chosen);
 await page.locator('#trailMode').selectOption('fade');
 await page.locator('#trail').fill('400');
 await page.locator('#trailShare').fill('0.25');
@@ -176,7 +175,7 @@ const missing = await page.evaluate(async library => {
   return Object.keys(defaults).filter(key => !document.querySelector(`#${key}[data-option]`));
 }, `/@fs${resolve(import.meta.dirname, '../../src/index.ts')}`);
 check('every option has a control', missing.length === 0, missing);
-await page.locator('#preset').selectOption('motion:standard');
+await page.locator('#motion-preset').selectOption('standard');
 await page.locator('button[type="reset"]').click();
 await page.waitForTimeout(1200);
 await page.locator('#navigation').selectOption('manual');
@@ -194,23 +193,24 @@ await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
 await page.click('#copy-config');
 await page.waitForFunction(() => document.querySelector('#copy-config').textContent === 'Copied');
 const config = await page.evaluate(() => navigator.clipboard.readText());
-check('the config is copied', config === await exported('config') && /export const config: MotefluxOptions = \{\n  navigation: 'manual',\n\};/.test(config), config);
+check('the config is copied', config === await exported('config') && /export const config: MotefluxOptions = \{\n  \/\/ Navigation\n  navigation: 'manual',\n\};/.test(config), config);
 
 // A preset is written by name, with what was changed after it.
 const set = (id, value) => page.locator(`#${id}`).evaluate((field, value) => {
   field.value = value;
   for (const type of ['input', 'change']) field.dispatchEvent(new Event(type, { bubbles: true }));
 }, value);
-await page.selectOption('#preset', 'motion:rigid');
+await page.selectOption('#motion-preset', 'rigid');
 const rigid = await exported('config');
 await set('stagger', '1');
 const edited = await exported('config');
 await page.selectOption('#preset', 'look:bubbles');
-await page.selectOption('#preset', 'motion:rigid');
+await page.selectOption('#motion-preset', 'rigid');
 const mixed = await exported('config');
-check('a preset is exported by name', rigid.includes("import { rigid } from 'moteflux/motions';") && rigid.includes("= {\n  ...rigid,\n  navigation: 'manual',\n};"), rigid);
-check('with the options changed after it', edited.includes('  ...rigid,\n') && edited.includes('  stagger: 1,\n') && edited.split(':').length === rigid.split(':').length + 1, edited);
-check('a look with another motion', mixed.includes("= {\n  ...bubbles,\n  ...rigid,\n  navigation: 'manual',\n};"), mixed);
+check('a preset is exported by name', rigid.includes("import { rigid } from 'moteflux/presets';") && rigid.includes("= {\n  ...rigid,\n\n  // Navigation\n  navigation: 'manual',\n};"), rigid);
+check('with the options changed after it, under their section',
+  edited.includes('  ...rigid,\n\n  // Motion\n  stagger: 1,\n\n  // Navigation\n') && edited.split(':').length === rigid.split(':').length + 1, edited);
+check('a look with a motion', mixed.includes("import { bubbles, rigid } from 'moteflux/presets';") && mixed.includes("= {\n  ...bubbles,\n  ...rigid,\n\n  // Navigation\n  navigation: 'manual',\n};"), mixed);
 
 // The code is colored, and what is copied is still exactly the file.
 await page.click('#open-export');

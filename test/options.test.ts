@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { defaults, readDataOptions, readGroupAttributes, sanitizeOptions, type Registries } from '../src/dom/options';
-import * as motions from '../src/motions';
 import * as particles from '../src/particles';
 import * as patterns from '../src/patterns';
 import * as presets from '../src/presets';
@@ -76,23 +75,25 @@ describe('ready-made values', () => {
       expect(typeof particle, name).toBe('string');
       expect(particle === 'circle' || particle.startsWith('<svg'), name).toBe(true);
     }
-    for (const [name, motion] of Object.entries(motions)) expect(typeof motion, name).toBe('object');
     for (const [name, preset] of Object.entries(presets)) expect(typeof preset, name).toBe('object');
   });
 
-  it('motions all set every option of motion, and nothing else', () => {
-    const keys = ['bounce', 'drift', 'duration', 'easing', 'idle', 'spring', 'stagger'];
-    for (const [name, motion] of Object.entries(motions)) expect(Object.keys(motion).sort(), name).toEqual(keys);
+  it('presets are a motion or a look, each setting every option of its kind and nothing else', () => {
+    const motion = ['bounce', 'drift', 'duration', 'easing', 'idle', 'spring', 'stagger'];
+    const navigation = ['navigation', 'snapRadius', 'anchor', 'hold', 'keepInView'];
+    const look = Object.keys(defaults).filter(key => !motion.includes(key) && !navigation.includes(key)).sort();
+    const kinds = Object.fromEntries(Object.entries(presets).map(([name, preset]) => {
+      const keys = Object.keys(preset).sort();
+      return [name, keys.join() === motion.join() ? 'motion' : keys.join() === look.join() ? 'look' : keys.join()];
+    }));
+    expect(kinds).toEqual({
+      standard: 'motion', bouncy: 'motion', rigid: 'motion', float: 'motion', jelly: 'motion', wander: 'motion', linear: 'motion', scatter: 'motion',
+      bubbles: 'look', blueprint: 'look', fireflies: 'look', swarm: 'look',
+    });
   });
 
   it('standard motion matches the defaults', () => {
-    expect(defaults).toMatchObject(motions.standard);
-  });
-
-  it('presets all set every option but navigation', () => {
-    const navigation = ['navigation', 'snapRadius', 'anchor', 'hold', 'keepInView'];
-    const keys = Object.keys(defaults).filter(key => !navigation.includes(key)).sort();
-    for (const [name, preset] of Object.entries(presets)) expect(Object.keys(preset).sort(), name).toEqual(keys);
+    expect(defaults).toMatchObject(presets.standard);
   });
 
   it('presets are valid options', () => {
@@ -145,7 +146,7 @@ describe('sanitizeOptions', () => {
   });
 
   it('keeps valid options', () => {
-    const options = { ...defaults, ...presets.bubbles, navigation: 'snap' as const };
+    const options = { ...defaults, ...presets.bubbles, ...presets.float, navigation: 'snap' as const };
     expect(options.pattern).toBe(patterns.hex);
     expect(sanitizeOptions(options)).toEqual(options);
   });

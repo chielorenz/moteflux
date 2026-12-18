@@ -1,9 +1,9 @@
 import { clamp } from '../src/core/math.ts';
 import { scrollProgress } from '../src/core/timeline.ts';
 import { moteflux, defaults } from '../src/index.ts';
-import * as motions from '../src/motions.ts';
 import * as particleShapes from '../src/particles.ts';
 import * as patterns from '../src/patterns.ts';
+import { bouncy, float, jelly, rigid, standard, wander } from '../src/presets.ts';
 import { crescent, stripes } from './shared/custom.js';
 import { $, $$ } from './shared/dom.js';
 import { draggable, nudgeable, placeInside, positionInside } from './shared/drag.js';
@@ -111,10 +111,10 @@ const [travel, titleTarget, titleMedium] = await Promise.all(
 
 const titleGroups = [titleTarget, titleMedium];
 // Each headline morph puts together a random motion and particle, as anyone can with
-// moteflux/motions and moteflux/particles. Count and timing stay those in the markup (a new count
+// the motions of moteflux/presets and moteflux/particles. Count and timing stay those in the markup (a new count
 // would rebuild the group, and the timer paces the morphs), the sampling pattern stays fixed, and
 // the real word returns at rest so the headline stays crisp.
-const titleMotions = Object.values(motions);
+const titleMotions = [standard, bouncy, rigid, float, jelly, wander];
 const titleParticles = Object.values(particleShapes);
 let lastTitleParticle = -1;
 const titleOwn = new Map(titleGroups.map(group => {
@@ -489,7 +489,6 @@ const motionLook = {
 const ownMotion = {
   duration: 900, easing: 'steps(5)', stagger: 0, drift: 0, spring: 3000, bounce: 0, idle: 0, pointerForce: 800,
 };
-const { standard, rigid, bouncy, wander } = motions;
 const presetTiles = Object.entries({ standard, rigid, bouncy, wander, yours: ownMotion }).map(([name, motion]) =>
   morph.group(`motion-${name}`).then(group => group.configure({ ...motion, ...motionLook }).then(() => group)));
 let presetTimer;

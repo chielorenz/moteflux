@@ -4,11 +4,24 @@
 // { path, text }. project.js puts the rest of a project around them.
 //
 // scene: {
-//   scrolls: boolean, options: ['key: value'],
+//   scrolls: boolean, options: [{ text: 'key: value' or '...preset', section? }],
 //   imports: [{ name, from }], functions: [{ name, type, source }],
 // }
 
 const indent = (text, by) => text.replace(/^(?=.)/gm, ' '.repeat(by));
+
+/** The lines inside the settings' braces: presets first, then each section under its name. */
+function body(options) {
+  if (!options.length) return '';
+  let current;
+  const lines = options.map(({ text, section }, index) => {
+    const opens = section && section !== current;
+    current = section ?? current;
+    // A blank line between groups, none before the first.
+    return `${opens && index ? '\n' : ''}${opens ? `  // ${section}\n` : ''}  ${text},`;
+  });
+  return `\n${lines.join('\n')}\n`;
+}
 
 /** The settings alone, to pass to `moteflux()`. */
 export function configFile({ options, imports, functions }, typed = true) {
@@ -16,13 +29,14 @@ export function configFile({ options, imports, functions }, typed = true) {
   const blocks = [
     [
       ...(typed ? [`import type { ${types.join(', ')} } from 'moteflux';`] : []),
-      ...imports.map(({ name, from }) => `import { ${name} } from '${from}';`),
+      // One line per module, its names in the order they are used.
+      ...[...Map.groupBy(imports, ({ from }) => from)].map(([from, names]) => `import { ${names.map(({ name }) => name).join(', ')} } from '${from}';`),
     ].join('\n'),
     // In JavaScript the types come from JSDoc, which editors read as well.
     ...functions.map(({ name, type, source }) => (typed
       ? source.replace(`const ${name} =`, `const ${name}: ${type} =`)
       : `/** @type {import('moteflux').${type}} */\n${source}`)),
-    `${typed ? '' : "/** @type {import('moteflux').MotefluxOptions} */\n"}export const config${typed ? ': MotefluxOptions' : ''} = {${options.map(option => `\n  ${option},`).join('')}${options.length ? '\n' : ''}};\n`,
+    `${typed ? '' : "/** @type {import('moteflux').MotefluxOptions} */\n"}export const config${typed ? ': MotefluxOptions' : ''} = {${body(options)}};\n`,
   ];
   return { path: `moteflux.config.${typed ? 'ts' : 'js'}`, text: blocks.filter(Boolean).join('\n\n') };
 }

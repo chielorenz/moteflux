@@ -650,14 +650,14 @@ for (const [name, style, text] of [
 }
 
 {
-  // Names in attributes resolve against what moteflux() was given.
-  const page = await open(`<h1 data-morph-group="a" data-morph-preset="jelly" data-morph-particle="ring" data-morph-pattern="spiral"
-    data-morph-solid="false" data-morph-dot-size="10">Named</h1>`, () => {}, () => {
-    const { motions, particles, patterns } = window.modules;
-    window.morph = window.lib.moteflux({ patterns, particles, presets: motions });
+  // Names in attributes resolve against what moteflux() was given; a look and a motion go together.
+  const page = await open(`<h1 data-morph-group="a" data-morph-preset="bubbles jelly" data-morph-pattern="spiral"
+    data-morph-count="1024" data-morph-dot-size="10">Named</h1>`, () => {}, () => {
+    const { presets, particles, patterns } = window.modules;
+    window.morph = window.lib.moteflux({ patterns, particles, presets });
   });
   const textures = await page.evaluate(() => window.textures);
-  check('registered names resolve without warnings, and a named particle becomes a sprite',
+  check('registered names resolve without warnings, and the look of a preset brings its particle',
     textures === 1 && !page.warnings.length && !page.errors.length && (await particlePixels(page)).count > 300,
     { textures, warnings: page.warnings, errors: page.errors });
 }
