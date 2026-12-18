@@ -291,6 +291,25 @@ await page.waitForSelector('[data-morph-ready]');
 const kept = await look();
 check('and is remembered', kept.join() === dark.join(), kept);
 
+// On a phone the stage sticks on top of the page, with a background: the particles must stay over it.
+const phone = await browser.newPage({ viewport: { width: 390, height: 844 } });
+const phoneErrors = consoleErrors(phone);
+await phone.goto(`${url}/playground.html`);
+await phone.waitForSelector('[data-morph-ready]');
+// Paused, so only the particles change between the two shots of the measure; then scrolled mid-morph.
+await phone.locator('#play').click();
+await phone.waitForTimeout(1500);
+const phoneStage = await phone.locator('.stage').boundingBox();
+await phone.mouse.move(phoneStage.x + phoneStage.width / 2, phoneStage.y + phoneStage.height / 2);
+let most = 0;
+for (let step = 0; step < 4; step++) {
+  await phone.mouse.wheel(0, 120);
+  await phone.waitForTimeout(120);
+  most = Math.max(most, (await particlePixels(phone)).count);
+}
+check('on a phone the particles show over the stage', most >= 300 && !phoneErrors.length, { most, phoneErrors });
+await phone.close();
+
 console.log('console errors', JSON.stringify(errors));
 await close();
 process.exit(failures.length || errors.length ? 1 : 0);
