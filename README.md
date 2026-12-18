@@ -36,15 +36,11 @@ It is an ES module. Importing it on a server is fine; call `moteflux()` in the b
 Give the elements the same `data-morph-group`, then call `moteflux()`:
 
 ```html
-<h2 data-morph-group="title">Archive</h2>
-…
-<h2 data-morph-group="title" style="color: tomato">Method</h2>
-…
-<img data-morph-group="title" src="/photo.jpg" alt="…">
+<h1 data-morph-group="title">Title</h1>
+<img data-morph-group="title" src="/logo.jpg" alt="Logo">
 
 <script type="module">
   import { moteflux } from 'moteflux';
-
   moteflux();
 </script>
 ```
@@ -184,87 +180,6 @@ Mark any element as an obstacle and the particles flow around it, even while it 
 ```
 
 An obstacle counts as the circle inside its box.
-
-### Use it in React, Vue or Svelte
-
-Call `moteflux()` when the component mounts, on its own element, and `destroy()` when it goes.
-
-<details>
-<summary>React</summary>
-
-```tsx
-import { useEffect, useRef } from 'react';
-import { moteflux } from 'moteflux';
-
-export default function Story() {
-  const root = useRef<HTMLElement>(null);
-
-  useEffect(() => {
-    const morph = moteflux({ root: root.current! });
-    return () => morph.destroy();
-  }, []);
-
-  return (
-    <main ref={root}>
-      <h2 data-morph-group="story">One</h2>
-      <h2 data-morph-group="story">Two</h2>
-    </main>
-  );
-}
-```
-
-</details>
-
-<details>
-<summary>Vue</summary>
-
-```vue
-<script setup lang="ts">
-import { onBeforeUnmount, onMounted, useTemplateRef } from 'vue';
-import { moteflux, type Moteflux } from 'moteflux';
-
-const root = useTemplateRef<HTMLElement>('root');
-let morph: Moteflux;
-
-onMounted(() => {
-  morph = moteflux({ root: root.value! });
-});
-onBeforeUnmount(() => morph.destroy());
-</script>
-
-<template>
-  <main ref="root">
-    <h2 data-morph-group="story">One</h2>
-    <h2 data-morph-group="story">Two</h2>
-  </main>
-</template>
-```
-
-</details>
-
-<details>
-<summary>Svelte</summary>
-
-```svelte
-<script lang="ts">
-  import { onMount } from 'svelte';
-  import { moteflux } from 'moteflux';
-
-  let root: HTMLElement;
-
-  onMount(() => {
-    const morph = moteflux({ root });
-    return () => morph.destroy();
-  });
-</script>
-
-<main bind:this={root}>
-  <h2 data-morph-group="story">One</h2>
-  <h2 data-morph-group="story">Two</h2>
-</main>
-```
-
-</details>
 
 ## Reference
 
