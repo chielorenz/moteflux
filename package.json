@@ -65,7 +65,7 @@
     "perf": "PERF=1 vitest run test/perf.test.ts --silent=false",
     "dev": "pnpm build && vite site --open",
     "build:site": "pnpm build && vite build site",
-    "test:browser": "pnpm build && node test/browser/smoke.mjs && node test/browser/playground.mjs && node test/browser/landing.mjs && node test/browser/regressions.mjs",
+    "test:browser": "pnpm build && node test/browser/smoke.mjs && node test/browser/playground.mjs && node test/browser/landing.mjs && node test/browser/regressions.mjs && node test/browser/built.mjs",
     "prepublishOnly": "pnpm typecheck && pnpm test && pnpm build"
   },
   "devDependencies": {
